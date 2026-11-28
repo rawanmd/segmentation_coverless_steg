@@ -18,19 +18,26 @@ if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
 from coverless_steg import (
+    AdversaryEvalReport,
     BBoxDistanceAdapter,
     CoverlessStegPort,
+    DEFAULT_EVAL_MESSAGES,
+    DEFAULT_EVAL_WEIGHTS,
     H5Entry,
     IndexedStegAdapter,
     SAMAdapter,
     apply_gaussian_noise,
     apply_jpeg_comp,
     binary_to_string,
+    bit_survival,
     build_prefix_maps,
     calculate_grid_means,
+    compare_adapters,
     compare_neighbors,
     compute_bit_errors,
     compute_mask_matrices,
+    evaluate_adapter,
+    format_leaderboard,
     generate_sam_h5,
     string_to_binary,
     test_adapter_variance,
@@ -508,3 +515,320 @@ def test_split_notebooks_are_valid_and_legacy_notebook_removed():
             src = "".join(cell["source"])
             ast.parse(src, filename=f"{nb_name}#cell-{idx}")
             assert "/test.jpg" not in src
+
+
+# ---------------------------------------------------------------------------
+# 6. Adversary Attack Evaluator & Leaderboard
+# ---------------------------------------------------------------------------
+
+
+def test_bit_survival_and_weight_validation():
+    assert len(DEFAULT_EVAL_MESSAGES) == 8
+    assert bit_survival(0.0) == pytest.approx(1.0)
+    assert bit_survival(0.25) == pytest.approx(0.5)
+    assert bit_survival(0.5) == pytest.approx(0.0)
+    assert bit_survival(0.75) == pytest.approx(0.0)
+    assert bit_survival(1.0) == pytest.approx(0.0)
+    assert bit_survival(1.5) == pytest.approx(0.0)
+
+    for bad_ber in (-0.01, float("nan"), True):
+        with pytest.raises(ValueError):
+            bit_survival(bad_ber)  # type: ignore[arg-type]
+
+    dummy = DictBitsAdapter({"k0": {"bits": "00001111"}})
+    for bad_weights in (
+        {"stealth": -0.1},
+        {"reliability": 0.0, "signal_robustness": 0.0, "sequence_robustness": 0.0, "stealth": 0.0},
+        {"unknown_metric": 1.0},
+        {"reliability": float("nan")},
+        {"reliability": float("inf")},
+        {"reliability": True},
+    ):
+        with pytest.raises(ValueError):
+            evaluate_adapter(dummy, messages=["0000"], is_binary=True, weights=bad_weights)  # type: ignore[arg-type]
+
+    # DEFAULT_EVAL_WEIGHTS is immutable
+    with pytest.raises(TypeError):
+        DEFAULT_EVAL_WEIGHTS["stealth"] = 0.9  # type: ignore[index]
+
+
+def test_adversary_evaluator_archetypes_and_edge_cases():
+    # 1. Perfect self-synchronizing redundant pure CoverlessStegPort adapter (100/100 across all 4 axes)
+    class PerfectRedundantAdapter(CoverlessStegPort):
+        def __init__(self):
+            self.embed_calls = 0
+            self.returned_lists: list[tuple[list[tuple[int, int, str]], list[tuple[int, int, str]]]] = []
+
+        def embed(self, binary_msg: str) -> list[tuple[int, int, str]]:
+            self.embed_calls += 1
+            if binary_msg == "":
+                return []
+            mid = len(binary_msg) // 2
+            a, b = binary_msg[:mid], binary_msg[mid:]
+            # 3-of-2 erasure + sequence index tags -> survives both drop_one and swap_adjacent,
+            # unique message nonce -> 100% carrier diversity, >=8 bits/carrier on 24+ bit messages!
+            cid = self.embed_calls
+            carriers = [(cid, 0, f"{a}|{b}"), (cid, 1, f"{a}|{b}"), (cid, 2, f"{a}|{b}")]
+            self.returned_lists.append((carriers, list(carriers)))
+            return carriers
+
+        def extract(self, payload: list[tuple[int, int, str]], source=None) -> str:
+            if not payload:
+                return ""
+            a, b = payload[0][2].split("|", 1)
+            return a + b
+
+    # 2. Coin-flip adapter (BER == 0.50 deterministic alternating half-mismatch -> 0 survival)
+    class CoinFlipAdapter(CoverlessStegPort):
+        def embed(self, binary_msg: str) -> list[str]:
+            return [f"flip_{i}_{binary_msg}" for i in range(max(1, len(binary_msg) // 8))]
+
+        def extract(self, payload: list[str], source=None) -> str:
+            if not payload:
+                return ""
+            orig = payload[0].split("_", 2)[2]
+            half = len(orig) // 2
+            flipped = "".join("1" if b == "0" else "0" for b in orig[:half])
+            return flipped + orig[half:]  # exact 0.50 BER on even-length bitstrings
+
+    # 3. Cover-diversity vs cover-reusing adapters (identical BER & capacity, different cover reuse)
+    class DiverseNibbleAdapter(CoverlessStegPort):
+        def __init__(self, reuse_covers: bool = False):
+            self.reuse_covers = reuse_covers
+            self._counter = 0
+
+        def embed(self, binary_msg: str) -> list[str]:
+            out: list[str] = []
+            for i in range(0, len(binary_msg), 4):
+                chunk = binary_msg[i : i + 4]
+                tag = 0 if self.reuse_covers else self._counter
+                self._counter += 1
+                out.append(f"cover_{tag}:{chunk}")
+            return out
+
+        def extract(self, payload: list[str], source=None) -> str:
+            if source == "corrupt":
+                return "0" * (4 * len(payload))
+            return "".join(item.split(":", 1)[1] for item in payload)
+
+    # 4. Tamper-fragile adapter (raises ValueError on dropped or reordered carrier)
+    class TamperFragileAdapter(CoverlessStegPort):
+        def embed(self, binary_msg: str) -> tuple[str, ...]:
+            return tuple(
+                f"{idx}:{binary_msg[i : i + 8]}"
+                for idx, i in enumerate(range(0, len(binary_msg), 8))
+            )
+
+        def extract(self, payload: tuple[str, ...], source=None) -> str:
+            if not isinstance(payload, tuple) or len(payload) < 2:
+                raise RuntimeError("Truncated or non-tuple carrier sequence!")
+            chunks: list[str] = []
+            for expected_idx, item in enumerate(payload):
+                idx_str, bits = item.split(":", 1)
+                if int(idx_str) != expected_idx:
+                    raise ValueError("Carrier tampering detected!")
+                chunks.append(bits)
+            return "".join(chunks)
+
+    corpus = ["Hello!", "Steg42", "Hello?", "Test99"]  # 48 bits each -> 16 bits/carrier for 3 carriers
+    perfect = PerfectRedundantAdapter()
+    perf_rep = evaluate_adapter(
+        perfect,
+        clean_source="clean",
+        attack_sources={"noise": "noisy", "compression": "comp"},
+        messages=corpus,
+    )
+    # embed() called once per message (reusing test_adapter_variance) & caller list never mutated
+    assert perfect.embed_calls == len(corpus)
+    for live_list, snapshot in perfect.returned_lists:
+        assert live_list == snapshot
+    assert perf_rep.reliability_score == pytest.approx(100.0)
+    assert perf_rep.signal_robustness_score == pytest.approx(100.0)
+    assert perf_rep.sequence_robustness_score == pytest.approx(100.0)
+    assert perf_rep.stealth_score == pytest.approx(100.0)
+    assert perf_rep.overall_score == pytest.approx(100.0)
+
+    coin_rep = evaluate_adapter(
+        CoinFlipAdapter(),
+        clean_source="clean",
+        attack_sources={"noise": "noisy"},
+        messages=corpus,
+    )
+    assert coin_rep.reliability_score == pytest.approx(0.0)
+    assert coin_rep.signal_robustness_score == pytest.approx(0.0)
+    assert coin_rep.sequence_robustness_score == pytest.approx(0.0)
+    assert coin_rep.overall_score < 25.0
+
+    diverse_rep = evaluate_adapter(
+        DiverseNibbleAdapter(reuse_covers=False),
+        clean_source="ok",
+        attack_sources={"noise": "ok"},
+        messages=corpus,
+    )
+    reuse_rep = evaluate_adapter(
+        DiverseNibbleAdapter(reuse_covers=True),
+        clean_source="ok",
+        attack_sources={"noise": "ok"},
+        messages=corpus,
+    )
+    assert diverse_rep.carrier_diversity == pytest.approx(1.0)
+    assert reuse_rep.carrier_diversity < 0.35
+    assert reuse_rep.stealth_score < diverse_rep.stealth_score
+    assert reuse_rep.overall_score < diverse_rep.overall_score
+
+    # Tamper-fragile adapter raises on drop_one & swap_adjacent without crashing evaluate_adapter
+    fragile_rep = evaluate_adapter(
+        TamperFragileAdapter(),
+        clean_source="ok",
+        attack_sources={"noise": "ok"},
+        messages=corpus,
+    )
+    assert fragile_rep.reliability_score == pytest.approx(100.0)
+    assert fragile_rep.drop_one_ber == pytest.approx(1.0)
+    assert fragile_rep.swap_adjacent_ber == pytest.approx(1.0)
+    assert fragile_rep.sequence_robustness_score == pytest.approx(0.0)
+
+    # Single opaque payload & callable attack_sources (both source-less and source-backed)
+    class OpaqueIntAdapter(CoverlessStegPort):
+        def embed(self, binary_msg: str) -> int:
+            return int("1" + binary_msg, 2)
+
+        def extract(self, payload: int, source=None) -> str:
+            bits = bin(payload)[3:]
+            return bits if source is None else bits
+
+    opaque_rep = evaluate_adapter(
+        OpaqueIntAdapter(),
+        clean_source=None,
+        attack_sources={"bitflip": lambda p: p ^ 1},
+        messages=["Hi", "OK"],
+    )
+    assert opaque_rep.drop_one_ber == pytest.approx(1.0)
+    assert opaque_rep.swap_adjacent_ber == pytest.approx(0.0)  # 1 carrier is immune to reordering
+    assert opaque_rep.sequence_robustness_score == pytest.approx(50.0)
+    assert 0.0 < opaque_rep.signal_robustness_score < 100.0
+    assert "Overall:" in str(opaque_rep)
+    assert opaque_rep.to_dict()["adapter_name"] == "OpaqueIntAdapter"
+
+    # Empty attack_sources sets signal_robustness_score = 0.0 unless weighted 0.0
+    no_atk = evaluate_adapter(perfect, messages=corpus)
+    assert no_atk.signal_robustness_score == pytest.approx(0.0)
+    assert no_atk.signal_breakdown == {}
+    reweighted = evaluate_adapter(perfect, messages=corpus, weights={"signal_robustness": 0.0})
+    assert reweighted.overall_score == pytest.approx(100.0)
+
+    # Embed failure modes (([], -1, -1), None, []) & empty message list score 0 everywhere
+    class AlwaysFailNoneAdapter(CoverlessStegPort):
+        def embed(self, binary_msg: str):
+            return None
+
+        def extract(self, payload, source=None) -> str:
+            return "0" * 16
+
+    class AlwaysFailEmptyAdapter(CoverlessStegPort):
+        def embed(self, binary_msg: str):
+            return []
+
+        def extract(self, payload, source=None) -> str:
+            return ""
+
+    empty_idx = DictBitsAdapter({"z": {"bits": "0000"}})
+    for fail_ad in (AlwaysFailNoneAdapter(), AlwaysFailEmptyAdapter(), empty_idx):
+        f_rep = evaluate_adapter(
+            fail_ad,
+            attack_sources={"noise": {"z": {"bits": "0000"}}},
+            messages=["1111", "11111111"],
+            is_binary=True,
+        )
+        assert f_rep.reliability_score == 0.0
+        assert f_rep.signal_robustness_score == 0.0
+        assert f_rep.sequence_robustness_score == 0.0
+        assert f_rep.stealth_score == 0.0
+        assert f_rep.overall_score == 0.0
+
+    zero_msg_rep = evaluate_adapter(perfect, messages=[])
+    assert zero_msg_rep.overall_score == 0.0
+    assert "no adapters evaluated" in format_leaderboard([])
+
+    # RuntimeWarning under -Werror (short extracted chunk under attack) is handled cleanly
+    short_clean = {"a": {"bits": "1111"}, "b": {"bits": "0000"}}
+    short_atk = {"a": {"bits": "1"}, "b": {"bits": "0"}}
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", RuntimeWarning)
+        warn_rep = evaluate_adapter(
+            DictBitsAdapter(short_clean),
+            clean_source=short_clean,
+            attack_sources={"truncated": short_atk},
+            messages=["11110000"],
+            is_binary=True,
+        )
+    assert warn_rep.reliability_score == pytest.approx(100.0)
+    assert warn_rep.signal_robustness_score > 0.0
+
+
+@pytest.mark.skipif(not REAL_H5.exists(), reason="Precomputed SAM HDF5 dataset not present")
+def test_real_h5_adversary_leaderboard():
+    attack_sources = {
+        name: REPO_ROOT / "dataset" / f"SAM_outputs_{name}.h5"
+        for name in ("noise", "compression")
+        if (REPO_ROOT / "dataset" / f"SAM_outputs_{name}.h5").exists()
+    }
+
+    class MaskAreaAdapter(IndexedStegAdapter):
+        def encode_entry(self, entry) -> str:
+            areas = entry.get("area")
+            if areas is None or len(areas) < 2:
+                return ""
+            return "".join("1" if d > 0 else "0" for d in np.diff(areas))
+
+    class QuadrantPortAdapter(CoverlessStegPort):
+        def __init__(self, carriers: dict[str, np.ndarray]):
+            self.carriers = carriers
+
+        @staticmethod
+        def _hash(img: np.ndarray) -> str:
+            h, w = img.shape[:2]
+            qs = [img[: h // 2, : w // 2], img[: h // 2, w // 2 :], img[h // 2 :, : w // 2], img[h // 2 :, w // 2 :]]
+            return "".join("1" if float(np.mean(q)) >= 128.0 else "0" for q in qs)
+
+        def embed(self, binary_msg: str):
+            table: dict[str, str] = {}
+            for k, img in self.carriers.items():
+                table.setdefault(self._hash(img), k)
+            keys = [table.get(binary_msg[i : i + 4]) for i in range(0, len(binary_msg), 4)]
+            return None if any(k is None for k in keys) else keys
+
+        def extract(self, payload, source=None) -> str:
+            src = self.carriers if source is None else source
+            return "".join(self._hash(src[k]) for k in payload)
+
+    rng = np.random.default_rng(0)
+    c_imgs = {f"img_{i:03d}": rng.integers(0, 256, (8, 8, 3), dtype=np.uint8) for i in range(128)}
+    n_imgs = {k: apply_gaussian_noise(v, variance=0.001, rng=i) for i, (k, v) in enumerate(c_imgs.items())}
+    q_imgs = {k: apply_jpeg_comp(v, quality=90) for k, v in c_imgs.items()}
+
+    ranked = compare_adapters(
+        {
+            "SAMAdapter(count)": SAMAdapter(REAL_H5, grid_size=16, tolerance=0.02, mode="count"),
+            "SAMAdapter(binary)": SAMAdapter(REAL_H5, grid_size=16, tolerance=0.02, mode="binary"),
+            "BBoxDistanceAdapter": BBoxDistanceAdapter(REAL_H5, threshold=300.0),
+            "MaskAreaAdapter": MaskAreaAdapter(REAL_H5),
+            "QuadrantPortAdapter": (QuadrantPortAdapter(c_imgs), c_imgs, {"noise": n_imgs, "compression": q_imgs}),
+        },
+        clean_source=REAL_H5,
+        attack_sources=attack_sources,
+    )
+
+    assert len(ranked) == 5
+    scores = [r.overall_score for r in ranked]
+    assert scores == sorted(scores, reverse=True)
+    for r in ranked:
+        assert isinstance(r, AdversaryEvalReport)
+        assert 0.0 <= r.overall_score <= 100.0
+        assert r.reliability_score == pytest.approx(100.0)
+        if attack_sources:
+            assert set(r.signal_breakdown.keys()) == {"noise", "compression"}
+
+    board = format_leaderboard(ranked)
+    assert "#1" in board and "#5" in board
+    assert ranked[0].adapter_name in board
