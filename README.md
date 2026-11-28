@@ -4,9 +4,9 @@ Modular coverless image steganography built around a pure hexagonal `CoverlessSt
 
 ## Repository Layout
 
-- `coverless_steg.py` — Flat module containing `CoverlessStegPort`, `IndexedStegAdapter`, `SAMAdapter`, `BBoxDistanceAdapter`, in-memory noise/JPEG attack utilities, `generate_sam_h5`, and `test_adapter_variance`.
+- `coverless_steg.py` — Flat module containing `CoverlessStegPort`, `IndexedStegAdapter`, `SAMAdapter`, `BBoxDistanceAdapter`, in-memory noise/JPEG attack utilities, `generate_sam_h5`, `test_adapter_variance`, and the adversary evaluator (`evaluate_adapter`, `compare_adapters`, `format_leaderboard`).
 - `01_generate_sam_h5.ipynb` — Colab GPU setup to generate the 3 HDF5 mask datasets (`clean`, `noise`, `compression`).
-- `02_adapters_and_variance_test.ipynb` — CPU-fast workflow: pure `CoverlessStegPort` adapters, `IndexedStegAdapter` subclasses in ~8 lines, and bit-error variance benchmarking across attacks.
+- `02_adapters_and_variance_test.ipynb` — CPU-fast workflow: pure `CoverlessStegPort` adapters, `IndexedStegAdapter` subclasses in ~8 lines, bit-error variance benchmarking, and the `0..100` adversary attack leaderboard.
 - `03_visualization.ipynb` — Visualize in-memory attacks, SAM mask overlays, and `SAMAdapter` grid features without temporary disk files.
 - `tests/test_coverless_steg.py` — Unit and HDF5 integration tests.
 - `pyproject.toml` & `uv.lock` — Reproducible dependencies for one-command test execution via `uv`.
@@ -87,6 +87,39 @@ report = test_adapter_variance(
     messages=["HelloWorld", "Coverless", "SAM Steg!"],
 )
 print(report)
+```
+
+## Adversary Attack Evaluator (`0..100` Leaderboard)
+
+`evaluate_adapter` and `compare_adapters` score **any** `CoverlessStegPort` (`0..100`, higher is stronger) using information-theoretic bit survival `bit_survival(ber) = max(0.0, 1.0 - 2.0 * ber)` (random coin-flip `BER >= 0.50` scores `0.0`):
+
+- **Reliability (`25%`)** — Clean delivery `(1 - embed_failure_rate) * bit_survival(clean_mean_ber)`.
+- **Signal Robustness (`40%`)** — Active carrier distortions (`attack_sources`, e.g. Gaussian noise & JPEG compression, or dicts/callables for pure port adapters) with instability penalty `mean(s) * (1 - 0.5 * std(s))`. Defaults to `0.0` when `attack_sources` is omitted unless weighted `0.0`.
+- **Sequence Tampering (`15%`)** — Active `drop_one` (drop middle carrier) and `swap_adjacent` (swap middle carrier pair) attacks on the embedded sequence.
+- **Stealth (`20%`)** — Passive warden resistance from carrier diversity (`unique / total`, catching `candidates[0]` cover-reuse collisions) and payload efficiency (`bits_per_carrier / 8`).
+
+```python
+from coverless_steg import BBoxDistanceAdapter, SAMAdapter, compare_adapters, evaluate_adapter, format_leaderboard
+
+clean = "dataset/SAM_outputs_clean.h5"
+attacks = {
+    "noise": "dataset/SAM_outputs_noise.h5",
+    "compression": "dataset/SAM_outputs_compression.h5",
+}
+
+single = evaluate_adapter(SAMAdapter(clean, mode="count"), clean, attacks)
+print(single)
+
+ranked = compare_adapters(
+    {
+        "SAMAdapter(count)": SAMAdapter(clean, mode="count"),
+        "SAMAdapter(binary)": SAMAdapter(clean, mode="binary"),
+        "BBoxDistanceAdapter": BBoxDistanceAdapter(clean),
+    },
+    clean_source=clean,
+    attack_sources=attacks,
+)
+print(format_leaderboard(ranked))
 ```
 
 Run tests locally with `uv`:
