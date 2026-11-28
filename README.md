@@ -93,7 +93,7 @@ print(report)
 
 `evaluate_adapter` and `compare_adapters` score **any** `CoverlessStegPort` (`0..100`, higher is stronger) using information-theoretic bit survival `bit_survival(ber) = max(0.0, 1.0 - 2.0 * ber)` (random coin-flip `BER >= 0.50` scores `0.0`):
 
-- **Reliability (`25%`)** — Clean delivery `(1 - embed_failure_rate) * bit_survival(clean_mean_ber)`.
+- **Reliability (`25%`)** — Clean delivery `(1 - embed_failure_rate) * bit_survival(clean_succeeded_mean_ber)`.
 - **Signal Robustness (`40%`)** — Active carrier distortions (`attack_sources`, e.g. Gaussian noise & JPEG compression, or dicts/callables for pure port adapters) with instability penalty `mean(s) * (1 - 0.5 * std(s))`. Defaults to `0.0` when `attack_sources` is omitted unless weighted `0.0`.
 - **Sequence Tampering (`15%`)** — Active `drop_one` (drop middle carrier) and `swap_adjacent` (swap middle carrier pair) attacks on the embedded sequence.
 - **Stealth (`20%`)** — Passive warden resistance from carrier diversity (`unique / total`, catching `candidates[0]` cover-reuse collisions) and payload efficiency (`bits_per_carrier / 8`).

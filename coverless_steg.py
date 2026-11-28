@@ -4,11 +4,13 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from collections import deque
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Container, Iterator, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager, nullcontext
+import copy
 from dataclasses import asdict, dataclass
 import glob
+import inspect
 import math
 import os
 from pathlib import Path
@@ -791,15 +793,20 @@ def _is_indexed_payload(payload: Any) -> bool:
 
 
 def _copy_payload(payload: Any) -> Any:
-    if _is_indexed_payload(payload):
-        return (list(payload[0] or ()), int(payload[1]), int(payload[2]))
-    if isinstance(payload, tuple):
-        return tuple(payload)
-    if isinstance(payload, list):
-        return list(payload)
-    if isinstance(payload, dict):
-        return dict(payload)
-    return payload
+    try:
+        return copy.deepcopy(payload)
+    except Exception:
+        return payload
+
+
+def _extract_port(adapter: CoverlessStegPort, payload: Any, source: Any) -> str:
+    if source is not None:
+        params = inspect.signature(adapter.extract).parameters
+        if "source" in params or any(
+            p.kind == inspect.Parameter.VAR_KEYWORD for p in params.values()
+        ):
+            return adapter.extract(payload, source=source)
+    return adapter.extract(payload)
 
 
 def _inspect_payload(bin_msg: str, payload: Any) -> tuple[bool, list[str], int, int, int]:
@@ -834,7 +841,7 @@ def test_adapter_variance(
     is_binary: bool | None = None,
     max_window_size: int | None = None,
     _payloads_out: list[Any] | None = None,
-    _catch_extract_errors: bool = False,
+    _catch_conds: Container[str] = (),
 ) -> VarianceReport:
     """Measure bit-level variance between messages into ``embed`` and out of ``extract``."""
     eff_clean = getattr(adapter, "source", None) if clean_source is None else clean_source
@@ -913,9 +920,9 @@ def test_adapter_variance(
                                 matched_keys, w_size, num_zeros=num_zeros, source=open_ref
                             )
                         else:
-                            ext_bits = adapter.extract(_copy_payload(payload), source=open_ref)
+                            ext_bits = _extract_port(adapter, _copy_payload(payload), open_ref)
                     except Exception:
-                        if not _catch_extract_errors:
+                        if cond_name not in _catch_conds:
                             raise
                         ext_bits = ""
                 else:
@@ -1114,6 +1121,7 @@ def evaluate_adapter(
                 extraction_sources[name] = atk
 
     raw_payloads: list[Any] = []
+    attack_cond_names = set(attack_sources) if attack_sources else set()
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
         variance_report = test_adapter_variance(
@@ -1124,18 +1132,19 @@ def evaluate_adapter(
             is_binary=is_binary,
             max_window_size=max_window_size,
             _payloads_out=raw_payloads,
-            _catch_extract_errors=True,
+            _catch_conds=attack_cond_names,
         )
 
         clean_summary = variance_report.conditions[clean_key]
         total = clean_summary.num_messages
         fail_rate = variance_report.embed_failure_rate
 
-        # 1. Reliability (baseline clean channel delivery)
-        if total == 0 or fail_rate >= 1.0:
+        # 1. Reliability (baseline clean channel delivery over succeeded embeds)
+        succ_bers = [m.ber for m in clean_summary.messages if m.embed_succeeded]
+        if not succ_bers:
             reliability_score = 0.0
         else:
-            reliability_score = 100.0 * (1.0 - fail_rate) * bit_survival(clean_summary.mean_ber)
+            reliability_score = 100.0 * (1.0 - fail_rate) * bit_survival(float(np.mean(succ_bers)))
 
         # 2. Signal Robustness (active carrier / mask distortion attacks)
         signal_breakdown: dict[str, float] = {}
@@ -1149,7 +1158,7 @@ def evaluate_adapter(
                             survs.append(0.0)
                             continue
                         try:
-                            ext = adapter.extract(fn(_copy_payload(payload)), source=None)
+                            ext = _extract_port(adapter, fn(_copy_payload(payload)), None)
                         except Exception:
                             ext = ""
                         _, ber = compute_bit_errors(msg_res.binary_msg, ext)
@@ -1177,9 +1186,18 @@ def evaluate_adapter(
             else nullcontext((None, None, target_clean))
         )
         with src_ctx as (_, _, open_clean):
-            def _safe_extract(tampered: Any) -> str:
+            def _extract_tampered(
+                tampered: Any, *, indexed_meta: tuple[int, int] | None = None
+            ) -> str:
                 try:
-                    return adapter.extract(tampered, source=open_clean)
+                    if indexed_meta is not None:
+                        win, pad = indexed_meta
+                        if is_indexed:
+                            return adapter.extract(
+                                tampered, win, num_zeros=pad, source=open_clean
+                            )
+                        return _extract_port(adapter, (tampered, win, pad), open_clean)
+                    return _extract_port(adapter, tampered, open_clean)
                 except Exception:
                     return ""
 
@@ -1193,19 +1211,24 @@ def evaluate_adapter(
                 bin_msg = msg_res.binary_msg
                 if _is_indexed_payload(payload):
                     carriers: list[Any] | None = list(payload[0] or ())
-                    win, pad = int(payload[1]), int(payload[2])
-                    wrap: Any = lambda s, w=win, p=pad: (s, w, p)
+                    idx_meta: tuple[int, int] | None = (int(payload[1]), int(payload[2]))
+                    seq_ctor: Any = list
                 elif isinstance(payload, (list, tuple)):
                     carriers = list(payload)
-                    wrap = tuple if isinstance(payload, tuple) else list
+                    idx_meta = None
+                    seq_ctor = tuple if isinstance(payload, tuple) else list
                 else:
                     carriers = None
-                    wrap = None
+                    idx_meta = None
+                    seq_ctor = None
 
                 if carriers is not None:
                     idx = len(carriers) // 2
                     d_ext = (
-                        _safe_extract(wrap(carriers[:idx] + carriers[idx + 1 :]))
+                        _extract_tampered(
+                            seq_ctor(carriers[:idx] + carriers[idx + 1 :]),
+                            indexed_meta=idx_meta,
+                        )
                         if carriers
                         else ""
                     )
@@ -1213,13 +1236,13 @@ def evaluate_adapter(
                         swapped = list(carriers)
                         m = len(swapped) // 2
                         swapped[m - 1], swapped[m] = swapped[m], swapped[m - 1]
-                        s_ext = _safe_extract(wrap(swapped))
+                        s_ext = _extract_tampered(seq_ctor(swapped), indexed_meta=idx_meta)
                     else:
-                        s_ext = _safe_extract(wrap(list(carriers)))
+                        s_ext = _extract_tampered(seq_ctor(list(carriers)), indexed_meta=idx_meta)
                 else:
                     # Single opaque payload: dropping the carrier leaves "", 1 carrier cannot reorder.
                     d_ext = ""
-                    s_ext = _safe_extract(_copy_payload(payload))
+                    s_ext = _extract_tampered(_copy_payload(payload))
 
                 _, d_ber = compute_bit_errors(bin_msg, d_ext)
                 _, s_ber = compute_bit_errors(bin_msg, s_ext)

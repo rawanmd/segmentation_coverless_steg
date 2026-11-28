@@ -750,6 +750,80 @@ def test_adversary_evaluator_archetypes_and_edge_cases():
     assert zero_msg_rep.overall_score == 0.0
     assert "no adapters evaluated" in format_leaderboard([])
 
+    # Partial embed failure (0 < fail_rate < 1) is NOT double-penalized on reliability_score
+    partial_clean = {"k0": {"bits": "0101"}}
+    partial_noisy = {"k0": {"bits": "0100"}}  # 1/4 = 0.25 BER -> 0.5 survival on k0
+    partial_rep = evaluate_adapter(
+        DictBitsAdapter(partial_clean),
+        clean_source=partial_clean,
+        attack_sources={"noise": partial_noisy},
+        messages=["0101", "1111"],
+        is_binary=True,
+    )
+    assert partial_rep.variance_report.embed_failure_rate == pytest.approx(0.5)
+    assert partial_rep.reliability_score == pytest.approx(50.0)
+    assert partial_rep.reliability_score > partial_rep.signal_robustness_score
+
+    # Pure 2-arg extract(self, payload) without `source` kwarg + nested mutable dict/list payload
+    class NestedMutatingTwoArgAdapter(CoverlessStegPort):
+        def embed(self, binary_msg: str) -> dict[str, list[str]]:
+            return {"bits": [binary_msg]}
+
+        def extract(self, payload: dict[str, list[str]]) -> str:  # type: ignore[override]
+            return payload["bits"].pop()
+
+    two_arg_rep = evaluate_adapter(
+        NestedMutatingTwoArgAdapter(),
+        attack_sources={
+            "flip_lsb": lambda p: {"bits": [p["bits"][0][:-1] + ("1" if p["bits"][0][-1] == "0" else "0")]},
+        },
+        messages=["Hi", "OK"],
+    )
+    assert two_arg_rep.reliability_score == pytest.approx(100.0)
+    assert two_arg_rep.sequence_robustness_score == pytest.approx(50.0)
+    assert two_arg_rep.signal_robustness_score > 70.0
+
+    # 2-arg extract(self, payload) also works when non-None clean/attack sources are supplied
+    two_arg_with_src = evaluate_adapter(
+        NestedMutatingTwoArgAdapter(),
+        clean_source="unused_clean_handle",
+        attack_sources={"unused_src": "unused_attack_handle"},
+        messages=["Hi", "OK"],
+    )
+    assert two_arg_with_src.reliability_score == pytest.approx(100.0)
+    assert two_arg_with_src.signal_robustness_score == pytest.approx(100.0)
+
+    # Clean extraction bug raises immediately instead of being swallowed into fake scores
+    class BrokenCleanExtractAdapter(CoverlessStegPort):
+        def embed(self, binary_msg: str) -> list[str]:
+            return ["k0"]
+
+        def extract(self, payload: list[str]) -> str:  # type: ignore[override]
+            raise KeyError("corrupt clean index")
+
+    with pytest.raises(KeyError, match="corrupt clean index"):
+        evaluate_adapter(BrokenCleanExtractAdapter(), messages=["Hi"])
+
+    # Positional-signature IndexedStegAdapter subclass works on sequence tampering
+    class PositionalIndexedAdapter(IndexedStegAdapter):
+        def encode_entry(self, entry) -> str:
+            return str(entry.get("bits", ""))
+
+        def extract(self, matched_keys, window_size, num_zeros=0, source=None) -> str:  # type: ignore[override]
+            return super().extract(matched_keys, window_size=window_size, num_zeros=num_zeros, source=source)
+
+    pos_src = {"a": {"bits": "1010"}, "b": {"bits": "0101"}, "c": {"bits": "1100"}, "d": {"bits": "0011"}}
+    pos_rep = evaluate_adapter(
+        PositionalIndexedAdapter(pos_src),
+        clean_source=pos_src,
+        messages=["1010010111000011"],
+        is_binary=True,
+    )
+    assert pos_rep.reliability_score == pytest.approx(100.0)
+    assert pos_rep.swap_adjacent_ber == pytest.approx(0.25)  # '0101' <-> '1100': 4/16 bits differ
+    assert pos_rep.drop_one_ber < 1.0
+    assert pos_rep.sequence_robustness_score > 0.0
+
     # RuntimeWarning under -Werror (short extracted chunk under attack) is handled cleanly
     short_clean = {"a": {"bits": "1111"}, "b": {"bits": "0000"}}
     short_atk = {"a": {"bits": "1"}, "b": {"bits": "0"}}
