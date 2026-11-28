@@ -1,4 +1,4 @@
-"""Modular coverless image steganography port, indexed SAM HDF5 adapters, and variance tester."""
+"""Modular coverless image steganography port, indexed SAM HDF5 adapters, variance tester, and adversary evaluator."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ import math
 import os
 from pathlib import Path
 import time
+from types import MappingProxyType
 from typing import Any
 import warnings
 
@@ -448,21 +449,10 @@ class IndexedStegAdapter(CoverlessStegPort):
     ) -> str:
         """Re-encode *payload* keys in order from *source* and strip *num_zeros* padding."""
         if window_size is None:
-            if (
-                isinstance(payload, tuple)
-                and len(payload) == 3
-                and (
-                    payload[0] is None
-                    or (isinstance(payload[0], Sequence) and not isinstance(payload[0], (str, bytes)))
-                )
-                and isinstance(payload[1], (int, np.integer))
-                and not isinstance(payload[1], bool)
-                and isinstance(payload[2], (int, np.integer))
-                and not isinstance(payload[2], bool)
-            ):
-                matched_keys: Sequence[str] = payload[0] or ()
-                win = int(payload[1])
-                pad = int(payload[2])
+            if _is_indexed_payload(payload):
+                matched_keys: Sequence[str] = payload[0] or ()  # type: ignore[index]
+                win = int(payload[1])  # type: ignore[index]
+                pad = int(payload[2])  # type: ignore[index]
             else:
                 raise TypeError(
                     "extract() requires window_size or a (matched_keys, window_size, num_zeros) tuple."
@@ -784,11 +774,9 @@ class VarianceReport:
         return self.format_table()
 
 
-def _inspect_payload(bin_msg: str, payload: Any) -> tuple[bool, list[str], int, int, int]:
-    """Normalize an arbitrary ``CoverlessStegPort.embed`` return value into report metadata."""
-    if payload is None or payload is False:
-        return False, [], -1, -1, 0
-    if (
+def _is_indexed_payload(payload: Any) -> bool:
+    """Return True if *payload* has the ``(matched_keys, window_size, num_zeros)`` 3-tuple shape."""
+    return (
         isinstance(payload, tuple)
         and len(payload) == 3
         and (
@@ -799,11 +787,30 @@ def _inspect_payload(bin_msg: str, payload: Any) -> tuple[bool, list[str], int, 
         and not isinstance(payload[1], bool)
         and isinstance(payload[2], (int, np.integer))
         and not isinstance(payload[2], bool)
-    ):
+    )
+
+
+def _copy_payload(payload: Any) -> Any:
+    if _is_indexed_payload(payload):
+        return (list(payload[0] or ()), int(payload[1]), int(payload[2]))
+    if isinstance(payload, tuple):
+        return tuple(payload)
+    if isinstance(payload, list):
+        return list(payload)
+    if isinstance(payload, dict):
+        return dict(payload)
+    return payload
+
+
+def _inspect_payload(bin_msg: str, payload: Any) -> tuple[bool, list[str], int, int, int]:
+    """Normalize an arbitrary ``CoverlessStegPort.embed`` return value into report metadata."""
+    if payload is None or payload is False:
+        return False, [], -1, -1, 0
+    if _is_indexed_payload(payload):
         w_size, num_zeros = int(payload[1]), int(payload[2])
-        if w_size < 0:
-            return False, [], -1, -1, 0
         keys = [str(k) for k in (payload[0] or ())]
+        if w_size < 0 or (bin_msg != "" and (not keys or w_size == 0)):
+            return False, [], -1, -1, 0
         return True, keys, w_size, num_zeros, len(keys)
     if isinstance(payload, (list, tuple)):
         if len(payload) == 0:
@@ -826,10 +833,13 @@ def test_adapter_variance(
     *,
     is_binary: bool | None = None,
     max_window_size: int | None = None,
+    _payloads_out: list[Any] | None = None,
+    _catch_extract_errors: bool = False,
 ) -> VarianceReport:
     """Measure bit-level variance between messages into ``embed`` and out of ``extract``."""
+    eff_clean = getattr(adapter, "source", None) if clean_source is None else clean_source
     if extraction_sources is None:
-        sources_map: Mapping[str, Any] = {"clean": clean_source}
+        sources_map: Mapping[str, Any] = {"clean": eff_clean}
     elif isinstance(extraction_sources, (str, Path, h5py.File, h5py.Group)) or not isinstance(
         extraction_sources, Mapping
     ):
@@ -842,7 +852,7 @@ def test_adapter_variance(
     )
     if is_indexed:
         t_idx = time.perf_counter()
-        index = adapter.build_index(clean_source)  # type: ignore[attr-defined]
+        index = adapter.build_index(eff_clean)  # type: ignore[attr-defined]
         p_builder = getattr(adapter, "build_prefix_maps", build_prefix_maps)
         prefix_maps = p_builder(index)
         index_build_sec = time.perf_counter() - t_idx
@@ -871,6 +881,9 @@ def test_adapter_variance(
         ok, matched_keys, w_size, num_zeros, imgs_used = _inspect_payload(bin_msg, payload)
         prepared.append((msg, bin_msg, payload, matched_keys, w_size, num_zeros, imgs_used, ok))
 
+    if _payloads_out is not None:
+        _payloads_out.extend(payload for _, _, payload, *_ in prepared)
+
     total = len(prepared)
     embed_failures = sum(1 for *_, ok in prepared if not ok)
     embed_failure_rate = (embed_failures / total) if total > 0 else 0.0
@@ -883,22 +896,28 @@ def test_adapter_variance(
     for cond_name, target_source in sources_map.items():
         t0 = time.perf_counter()
         msg_results: list[MessageResult] = []
+        eff_target = eff_clean if target_source is None else target_source
 
         # Keep HDF5 file open across all messages in a condition when using IndexedStegAdapter.
         src_ctx = (
-            _open_source(target_source, getattr(adapter, "mask_generator", None))
+            _open_source(eff_target, getattr(adapter, "mask_generator", None))
             if is_indexed
-            else nullcontext((None, None, target_source))
+            else nullcontext((None, None, eff_target))
         )
         with src_ctx as (_, _, open_ref):
             for raw_msg, bin_msg, payload, matched_keys, w_size, num_zeros, imgs_used, ok in prepared:
                 if ok:
-                    if is_indexed:
-                        ext_bits = adapter.extract(
-                            matched_keys, w_size, num_zeros=num_zeros, source=open_ref
-                        )
-                    else:
-                        ext_bits = adapter.extract(payload, source=open_ref)
+                    try:
+                        if is_indexed:
+                            ext_bits = adapter.extract(
+                                matched_keys, w_size, num_zeros=num_zeros, source=open_ref
+                            )
+                        else:
+                            ext_bits = adapter.extract(_copy_payload(payload), source=open_ref)
+                    except Exception:
+                        if not _catch_extract_errors:
+                            raise
+                        ext_bits = ""
                 else:
                     ext_bits = ""
                 bit_err, ber = compute_bit_errors(bin_msg, ext_bits)
@@ -951,3 +970,381 @@ def test_adapter_variance(
 
 
 test_adapter_variance.__test__ = False  # type: ignore[attr-defined]
+
+
+# ---------------------------------------------------------------------------
+# Adversary Attack Evaluator (0..100 quality & resilience scoring)
+# ---------------------------------------------------------------------------
+
+DEFAULT_EVAL_MESSAGES: tuple[str, ...] = (
+    "OK",
+    "SAM!",
+    "HelloWorld",
+    "HelloAgain",
+    "Coverless 42",
+    "Steg@2026#",
+    "Drop & Swap?",
+    "AdversaryEval_v1",
+)
+
+DEFAULT_EVAL_WEIGHTS: Mapping[str, float] = MappingProxyType(
+    {
+        "reliability": 0.25,
+        "signal_robustness": 0.40,
+        "sequence_robustness": 0.15,
+        "stealth": 0.20,
+    }
+)
+
+
+def bit_survival(ber: float) -> float:
+    """Map bit error rate to [0.0, 1.0] channel survival (coin-flip BER >= 0.5 -> 0.0)."""
+    if isinstance(ber, bool) or math.isnan(ber) or ber < 0.0:
+        raise ValueError(f"ber must be a non-negative number, got {ber!r}")
+    return min(1.0, max(0.0, 1.0 - 2.0 * float(ber)))
+
+
+@dataclass
+class AdversaryEvalReport:
+    adapter_name: str
+    overall_score: float
+    reliability_score: float
+    signal_robustness_score: float
+    sequence_robustness_score: float
+    stealth_score: float
+    signal_breakdown: dict[str, float]
+    drop_one_ber: float
+    swap_adjacent_ber: float
+    carrier_diversity: float
+    bits_per_carrier: float
+    variance_report: VarianceReport
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    def format_summary(self) -> str:
+        sig_str = (
+            ", ".join(f"{k}={v:.2f}" for k, v in self.signal_breakdown.items())
+            if self.signal_breakdown
+            else "none"
+        )
+        return (
+            f"Adapter: {self.adapter_name} | Overall: {self.overall_score:.2f}/100\n"
+            f"  Reliability: {self.reliability_score:.2f} | Signal: {self.signal_robustness_score:.2f} ({sig_str})\n"
+            f"  Sequence   : {self.sequence_robustness_score:.2f} "
+            f"(drop_ber={self.drop_one_ber:.4f}, swap_ber={self.swap_adjacent_ber:.4f})\n"
+            f"  Stealth    : {self.stealth_score:.2f} "
+            f"(diversity={self.carrier_diversity:.3f}, bits/carrier={self.bits_per_carrier:.2f}, "
+            f"embed_fail={self.variance_report.embed_failure_rate:.1%})"
+        )
+
+    def __str__(self) -> str:
+        return self.format_summary()
+
+
+def _carrier_token(item: Any) -> Any:
+    if isinstance(item, np.ndarray):
+        return ("ndarray", item.shape, str(item.dtype), item.tobytes())
+    if isinstance(item, Mapping):
+        return ("map", tuple((str(k), _carrier_token(v)) for k, v in sorted(item.items(), key=lambda kv: str(kv[0]))))
+    if isinstance(item, (list, tuple)):
+        return ("seq", tuple(_carrier_token(x) for x in item))
+    try:
+        hash(item)
+        return (type(item), item)
+    except TypeError:
+        return ("repr", type(item).__qualname__, repr(item))
+
+
+def _normalize_eval_weights(weights: Mapping[str, float] | None) -> dict[str, float]:
+    merged = dict(DEFAULT_EVAL_WEIGHTS)
+    if weights is not None:
+        unknown = set(weights) - set(DEFAULT_EVAL_WEIGHTS)
+        if unknown:
+            raise ValueError(f"Unknown weight keys: {sorted(unknown)}")
+        merged.update(weights)
+    for k, v in merged.items():
+        if isinstance(v, bool) or not isinstance(v, (int, float, np.number)) or not math.isfinite(float(v)) or float(v) < 0.0:
+            raise ValueError(f"Weight {k!r} must be a finite number >= 0, got {v!r}")
+    total = sum(float(v) for v in merged.values())
+    if total <= 0.0:
+        raise ValueError("Sum of weights must be > 0.")
+    return {k: float(v) / total for k, v in merged.items()}
+
+
+def _score_attack_survivals(survivals: Sequence[float]) -> float:
+    if not survivals:
+        return 0.0
+    arr = np.asarray(survivals, dtype=np.float64)
+    return float(np.clip(100.0 * np.mean(arr) * (1.0 - 0.5 * np.std(arr)), 0.0, 100.0))
+
+
+def evaluate_adapter(
+    adapter: CoverlessStegPort,
+    clean_source: Any = None,
+    attack_sources: Mapping[str, Any] | None = None,
+    messages: Sequence[str] = DEFAULT_EVAL_MESSAGES,
+    *,
+    is_binary: bool | None = None,
+    max_window_size: int | None = None,
+    weights: Mapping[str, float] | None = None,
+) -> AdversaryEvalReport:
+    """Score any ``CoverlessStegPort`` (0..100) across reliability, signal, sequence, and stealth.
+
+    When *attack_sources* is omitted or empty, ``signal_robustness_score`` is ``0.0`` (unless
+    ``weights={"signal_robustness": 0.0, ...}`` explicitly excludes signal attacks).
+    """
+    norm_weights = _normalize_eval_weights(weights)
+    target_clean = getattr(adapter, "source", None) if clean_source is None else clean_source
+    is_indexed = isinstance(adapter, IndexedStegAdapter) or callable(
+        getattr(adapter, "build_index", None)
+    )
+
+    clean_key = "clean" if not attack_sources or "clean" not in attack_sources else "__clean__"
+    extraction_sources: dict[str, Any] = {clean_key: target_clean}
+    payload_perturb_fns: dict[str, Any] = {}
+    if attack_sources:
+        for name, atk in attack_sources.items():
+            if callable(atk) and not isinstance(atk, (h5py.File, h5py.Group)):
+                if target_clean is not None:
+                    extraction_sources[name] = atk(target_clean)
+                else:
+                    payload_perturb_fns[name] = atk
+            else:
+                extraction_sources[name] = atk
+
+    raw_payloads: list[Any] = []
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        variance_report = test_adapter_variance(
+            adapter,
+            target_clean,
+            extraction_sources,
+            messages,
+            is_binary=is_binary,
+            max_window_size=max_window_size,
+            _payloads_out=raw_payloads,
+            _catch_extract_errors=True,
+        )
+
+        clean_summary = variance_report.conditions[clean_key]
+        total = clean_summary.num_messages
+        fail_rate = variance_report.embed_failure_rate
+
+        # 1. Reliability (baseline clean channel delivery)
+        if total == 0 or fail_rate >= 1.0:
+            reliability_score = 0.0
+        else:
+            reliability_score = 100.0 * (1.0 - fail_rate) * bit_survival(clean_summary.mean_ber)
+
+        # 2. Signal Robustness (active carrier / mask distortion attacks)
+        signal_breakdown: dict[str, float] = {}
+        if attack_sources:
+            for name in attack_sources:
+                if name in payload_perturb_fns:
+                    fn = payload_perturb_fns[name]
+                    survs: list[float] = []
+                    for msg_res, payload in zip(clean_summary.messages, raw_payloads):
+                        if not msg_res.embed_succeeded:
+                            survs.append(0.0)
+                            continue
+                        try:
+                            ext = adapter.extract(fn(_copy_payload(payload)), source=None)
+                        except Exception:
+                            ext = ""
+                        _, ber = compute_bit_errors(msg_res.binary_msg, ext)
+                        survs.append(bit_survival(ber))
+                    signal_breakdown[name] = _score_attack_survivals(survs)
+                else:
+                    cond = variance_report.conditions[name]
+                    survs = [
+                        bit_survival(m.ber) if m.embed_succeeded else 0.0
+                        for m in cond.messages
+                    ]
+                    signal_breakdown[name] = _score_attack_survivals(survs)
+            signal_robustness_score = float(np.mean(list(signal_breakdown.values())))
+        else:
+            signal_robustness_score = 0.0
+
+        # 3. Sequence Tampering Robustness (drop_one & swap_adjacent on clean source)
+        drop_bers: list[float] = []
+        swap_bers: list[float] = []
+        seq_scores: list[float] = []
+
+        src_ctx = (
+            _open_source(target_clean, getattr(adapter, "mask_generator", None))
+            if is_indexed and any(m.embed_succeeded for m in clean_summary.messages)
+            else nullcontext((None, None, target_clean))
+        )
+        with src_ctx as (_, _, open_clean):
+            def _safe_extract(tampered: Any) -> str:
+                try:
+                    return adapter.extract(tampered, source=open_clean)
+                except Exception:
+                    return ""
+
+            for msg_res, payload in zip(clean_summary.messages, raw_payloads):
+                if not msg_res.embed_succeeded:
+                    drop_bers.append(1.0)
+                    swap_bers.append(1.0)
+                    seq_scores.append(0.0)
+                    continue
+
+                bin_msg = msg_res.binary_msg
+                if _is_indexed_payload(payload):
+                    carriers: list[Any] | None = list(payload[0] or ())
+                    win, pad = int(payload[1]), int(payload[2])
+                    wrap: Any = lambda s, w=win, p=pad: (s, w, p)
+                elif isinstance(payload, (list, tuple)):
+                    carriers = list(payload)
+                    wrap = tuple if isinstance(payload, tuple) else list
+                else:
+                    carriers = None
+                    wrap = None
+
+                if carriers is not None:
+                    idx = len(carriers) // 2
+                    d_ext = (
+                        _safe_extract(wrap(carriers[:idx] + carriers[idx + 1 :]))
+                        if carriers
+                        else ""
+                    )
+                    if len(carriers) >= 2:
+                        swapped = list(carriers)
+                        m = len(swapped) // 2
+                        swapped[m - 1], swapped[m] = swapped[m], swapped[m - 1]
+                        s_ext = _safe_extract(wrap(swapped))
+                    else:
+                        s_ext = _safe_extract(wrap(list(carriers)))
+                else:
+                    # Single opaque payload: dropping the carrier leaves "", 1 carrier cannot reorder.
+                    d_ext = ""
+                    s_ext = _safe_extract(_copy_payload(payload))
+
+                _, d_ber = compute_bit_errors(bin_msg, d_ext)
+                _, s_ber = compute_bit_errors(bin_msg, s_ext)
+                drop_bers.append(d_ber)
+                swap_bers.append(s_ber)
+                seq_scores.append(100.0 * 0.5 * (bit_survival(d_ber) + bit_survival(s_ber)))
+
+    drop_one_ber = float(np.mean(drop_bers)) if total else 0.0
+    swap_adjacent_ber = float(np.mean(swap_bers)) if total else 0.0
+    sequence_robustness_score = float(np.mean(seq_scores)) if total else 0.0
+
+    # 4. Stealth (passive warden resistance: carrier diversity & bit efficiency)
+    seen_carriers: set[Any] = set()
+    total_carriers = 0
+    total_embedded_bits = 0
+    for msg_res, payload in zip(clean_summary.messages, raw_payloads):
+        if not msg_res.embed_succeeded:
+            continue
+        total_embedded_bits += len(msg_res.binary_msg)
+        if _is_indexed_payload(payload):
+            items = list(payload[0] or ())
+            total_carriers += len(items)
+            seen_carriers.update(_carrier_token(x) for x in items)
+        elif isinstance(payload, (list, tuple)):
+            total_carriers += len(payload)
+            seen_carriers.update(_carrier_token(x) for x in payload)
+        elif msg_res.binary_msg != "" or payload:
+            total_carriers += 1
+            seen_carriers.add(_carrier_token(payload))
+
+    if total_carriers > 0:
+        carrier_diversity = len(seen_carriers) / total_carriers
+        bits_per_carrier = total_embedded_bits / total_carriers
+        efficiency_ratio = min(1.0, bits_per_carrier / 8.0)
+        stealth_score = (
+            100.0 * (1.0 - fail_rate) * (0.5 * carrier_diversity + 0.5 * efficiency_ratio)
+        )
+    else:
+        carrier_diversity = 0.0
+        bits_per_carrier = 0.0
+        stealth_score = 0.0
+
+    overall_score = float(
+        np.clip(
+            norm_weights["reliability"] * reliability_score
+            + norm_weights["signal_robustness"] * signal_robustness_score
+            + norm_weights["sequence_robustness"] * sequence_robustness_score
+            + norm_weights["stealth"] * stealth_score,
+            0.0,
+            100.0,
+        )
+    )
+
+    if clean_key != "clean" and clean_key in variance_report.conditions:
+        del variance_report.conditions[clean_key]
+
+    return AdversaryEvalReport(
+        adapter_name=variance_report.adapter_name,
+        overall_score=overall_score,
+        reliability_score=reliability_score,
+        signal_robustness_score=signal_robustness_score,
+        sequence_robustness_score=sequence_robustness_score,
+        stealth_score=stealth_score,
+        signal_breakdown=signal_breakdown,
+        drop_one_ber=drop_one_ber,
+        swap_adjacent_ber=swap_adjacent_ber,
+        carrier_diversity=carrier_diversity,
+        bits_per_carrier=bits_per_carrier,
+        variance_report=variance_report,
+    )
+
+
+def compare_adapters(
+    adapters: Mapping[str, Any] | Sequence[Any],
+    clean_source: Any = None,
+    attack_sources: Mapping[str, Any] | None = None,
+    **kwargs: Any,
+) -> list[AdversaryEvalReport]:
+    """Evaluate multiple adapters and return reports sorted highest ``overall_score`` first.
+
+    Each entry may be a ``CoverlessStegPort`` or a ``(adapter, clean_source[, attack_sources])``
+    tuple when mixing H5 adapters with pure ``CoverlessStegPort`` adapters over custom carriers.
+    """
+    entries: list[tuple[str | None, Any]] = (
+        [(str(k), v) for k, v in adapters.items()]
+        if isinstance(adapters, Mapping)
+        else [(None, v) for v in adapters]
+    )
+    reports: list[AdversaryEvalReport] = []
+    for label, spec in entries:
+        if isinstance(spec, tuple):
+            ad = spec[0]
+            c_src = spec[1] if len(spec) > 1 else clean_source
+            a_srcs = spec[2] if len(spec) > 2 else attack_sources
+        else:
+            ad, c_src, a_srcs = spec, clean_source, attack_sources
+        rep = evaluate_adapter(ad, c_src, a_srcs, **kwargs)
+        if label is not None:
+            rep.adapter_name = label
+            rep.variance_report.adapter_name = label
+        reports.append(rep)
+    reports.sort(key=lambda r: r.overall_score, reverse=True)
+    return reports
+
+
+def format_leaderboard(reports: Sequence[AdversaryEvalReport]) -> str:
+    """Format an ``AdversaryEvalReport`` sequence into a ranked table (highest score first)."""
+    ordered = sorted(reports, key=lambda r: r.overall_score, reverse=True)
+    name_w = max([len("Adapter"), *(len(r.adapter_name) for r in ordered)])
+    header = (
+        f"{'Rank':<5} {'Adapter':<{name_w}} {'Overall':>8} {'Reliab':>8} {'Signal':>8} "
+        f"{'SeqTamp':>8} {'Stealth':>8} {'DropBER':>8} {'SwapBER':>8} "
+        f"{'Div':>6} {'Bits/Img':>9} {'Fail%':>6}"
+    )
+    sep = "-" * len(header)
+    if not ordered:
+        return f"{header}\n{sep}\n(no adapters evaluated)"
+    rows = [header, sep]
+    for rank, r in enumerate(ordered, start=1):
+        rows.append(
+            f"{f'#{rank}':<5} {r.adapter_name:<{name_w}} {r.overall_score:>8.2f} "
+            f"{r.reliability_score:>8.2f} {r.signal_robustness_score:>8.2f} "
+            f"{r.sequence_robustness_score:>8.2f} {r.stealth_score:>8.2f} "
+            f"{r.drop_one_ber:>8.4f} {r.swap_adjacent_ber:>8.4f} "
+            f"{r.carrier_diversity:>6.3f} {r.bits_per_carrier:>9.2f} "
+            f"{r.variance_report.embed_failure_rate:>5.1%}"
+        )
+    return "\n".join(rows)
