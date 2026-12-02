@@ -21,7 +21,7 @@ Tracked via Git LFS (`.gitattributes` tracks `*.h5` and `*.pth`), each file stor
 | `dataset/SAM_outputs_noise.h5` | SAM masks after in-memory Gaussian noise (`mean=0.0`, `var=0.001`) |
 | `dataset/SAM_outputs_compression.h5` | SAM masks after in-memory JPEG compression (`quality=90`) |
 
-Each group carries `attrs` (`image_path`, `mask_count`, `height`, `width`, `r_mean`) and gzip-compressed datasets (`segmentation`, `bbox`, `area`, `predicted_iou`, `point_coords`, `stability_score`, `crop_box` when `mask_count > 0`).
+Each group carries `attrs` (`image_path`, `filename`, `mask_count`, `height`, `width`, `r_mean`) and gzip-compressed datasets (`segmentation`, `bbox`, `area`, `predicted_iou`, `point_coords`, `stability_score`, `crop_box` when `mask_count > 0`).
 
 > **Note:** `.h5` files only cache dataset image masks — **embedding new messages never requires regenerating `.h5` files**. You only regenerate `.h5` files if you swap the image dataset, SAM checkpoint, or attack parameters.
 

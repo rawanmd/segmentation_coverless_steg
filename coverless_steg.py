@@ -210,6 +210,7 @@ def _entry_from_image(image_path: str | Path, mask_generator: Any) -> dict[str, 
     entry: dict[str, Any] = {
         "key": str(image_path),
         "image_path": str(image_path),
+        "filename": os.path.basename(str(image_path)),
         "mask_count": len(masks),
         "height": int(img_rgb.shape[0]),
         "width": int(img_rgb.shape[1]),
@@ -259,7 +260,7 @@ def _open_source(source: Any, mask_generator: Any = None):
                 for gk in source.keys():
                     if gk.startswith("temp_"):
                         continue
-                    im_p = source[gk].attrs.get("image_path")
+                    im_p = source[gk].attrs.get("image_path") or source[gk].attrs.get("filename")
                     if isinstance(im_p, bytes):
                         im_p = im_p.decode("utf-8")
                     if im_p:
@@ -616,6 +617,7 @@ def generate_sam_h5(
                     del h5[temp_key]
                 group = h5.create_group(temp_key)
                 group.attrs["image_path"] = im_path
+                group.attrs["filename"] = os.path.basename(im_path)
                 group.attrs["mask_count"] = len(outputs)
                 group.attrs["height"] = height
                 group.attrs["width"] = width

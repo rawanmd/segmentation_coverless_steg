@@ -361,6 +361,7 @@ def test_generate_sam_h5_and_raw_image_fallback(tmp_path):
         assert sorted(f.keys()) == ["0000", "0001", "0002"]
         e0 = H5Entry(f["0000"], "0000")
         assert e0["height"] == 32 and e0["width"] == 48 and e0["mask_count"] == 2
+        assert f["0000"].attrs["filename"] == "0000.jpg"
         assert "r_mean" in e0 and e0["segmentation"].shape == (2, 32, 48)
         f.create_group("temp_9999")
 
@@ -480,6 +481,13 @@ def test_real_h5_adapters_and_variance():
 
     # 2. SAMAdapter round-trip + lookup by canonical image_path on real H5 subset & full file
     with h5py.File(REAL_H5, "r") as h5:
+        image = h5["0000"]
+        assert image["segmentation"][:].shape[0] == image.attrs["mask_count"]
+        assert image["bbox"][:].shape[0] == image.attrs["mask_count"]
+        assert image["area"][:].shape[0] == image.attrs["mask_count"]
+        assert image["predicted_iou"][:].shape[0] == image.attrs["mask_count"]
+        assert image["stability_score"][:].shape[0] == image.attrs["mask_count"]
+        assert image.attrs["filename"] == "000000000034.jpg"
         subset = {k: H5Entry(h5[k], k) for k in sorted(h5.keys())[:40]}
         first_path = str(H5Entry(h5["0000"], "0000")["image_path"])
         sam_adapter = SAMAdapter(subset, grid_size=16, tolerance=0.02, mode="count")
