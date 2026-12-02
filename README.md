@@ -2,6 +2,26 @@
 
 Modular coverless image steganography built around a pure hexagonal `CoverlessStegPort` (`embed` + `extract`) and an optional `IndexedStegAdapter` over Segment Anything Model (SAM) masks stored in HDF5 (`.h5`).
 
+## Quick Start (`uv` & Reading `.h5` Files)
+
+Install [`uv`](https://docs.astral.sh/uv/getting-started/installation/) if you don't already have it:
+
+```bash
+# macOS / Linux
+curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# Windows (PowerShell)
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+Sync the environment and run [`h5_read.py`](h5_read.py) to inspect the precomputed SAM HDF5 dataset:
+
+```bash
+git lfs pull
+uv sync
+uv run h5_read.py
+```
+
 ## Repository Layout
 
 - `coverless_steg.py` — Flat module containing `CoverlessStegPort`, `IndexedStegAdapter`, `SAMAdapter`, `BBoxDistanceAdapter`, in-memory noise/JPEG attack utilities, `generate_sam_h5`, `test_adapter_variance`, and the adversary evaluator (`evaluate_adapter`, `compare_adapters`, `format_leaderboard`).
