@@ -222,6 +222,7 @@ __marimo__/
 *_output.ipynb
 .venv/
 
-# Raw COCO images and the Colab upload bundle (large, not versioned)
+# Raw COCO images, Colab upload bundle, and fresh SAM exports (large, not versioned)
 dataset/imgs/
 dataset/fresh_images.zip
+dataset/fresh/

@@ -1,0 +1,1661 @@
+{
+  "schema_version": 1,
+  "timestamp": "2026-12-18T12:32:38.933258Z",
+  "rule": "Top 4 segmentation-based registry entries by mean repeated-CV sel@5 (20x5-fold on DEV, all attacks equally weighted), at most 2 per hash family, identical-spec aliases counted once; plus SAMAdapter(binary) (baseline) and A1 GrayRMean (non-segmentation reference).",
+  "dev_count": 1000,
+  "cv": {
+    "n_rep": 20,
+    "k_folds": 5,
+    "seed0": 1000,
+    "w": 5
+  },
+  "attacks": [
+    "noise",
+    "compression",
+    "resize_jpeg",
+    "gamma",
+    "crop"
+  ],
+  "sha256": {
+    "fresh_eval.py": "9551c7b58c7311bd6667235e4f3c157f27e97c76a519f71e21e3d8297a1a1b16",
+    "dev.txt": "2c3b697d6bdc9560d1ebe5da73e4cab49549bb0206b407ce431b1f8dfc528471",
+    "test_a.txt": "4d90702c48291d7e0cba25354e6b6c9f492c47255dfd1477d03e599148ab8caa",
+    "test_b.txt": "296240fce56b5801b99fac8d0a4e45295c93944decb02363043640846207327a"
+  },
+  "finalists": [
+    {
+      "id": "dom_cy|dom|consts x2.0",
+      "label": "Dominant cy [S1] / dom / consts x2.0",
+      "role": "candidate",
+      "family": "dom_cy",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "cv_sel5": 0.0669513440860215,
+      "cv_sel5_std": 0.017223383484349895,
+      "cv_coverage5": 0.994375,
+      "cv_sel5_per_attack": {
+        "noise": 0.060484811827956994,
+        "compression": 0.028946102150537632,
+        "resize_jpeg": 0.10417526881720432,
+        "gamma": 0.01459274193548387,
+        "crop": 0.12655779569892472
+      },
+      "cv_sel6": null,
+      "full_dev_sel5": 0.026250000000000006,
+      "full_dev_sel6": null,
+      "spec": {
+        "class": "GraySpec",
+        "params": {
+          "name": "dom_cy|dom|consts x2.0",
+          "field": "cy",
+          "n_bits": 5,
+          "rank": "dom",
+          "scale": 2.0
+        },
+        "fitted": {
+          "edges": [
+            0.08189389669356702,
+            0.1164452898469253,
+            0.1379089397118338,
+            0.15868396011834068,
+            0.17778122720966333,
+            0.20171784856420508,
+            0.21885541840909023,
+            0.24777764265474803,
+            0.2721431996298634,
+            0.29800364928739376,
+            0.33450464196759966,
+            0.3713761689791896,
+            0.4105184934341982,
+            0.43579013946870576,
+            0.46613843266047655,
+            0.4898009110207546,
+            0.5012433526163028,
+            0.5205556195804749,
+            0.5453335439917699,
+            0.5802282520534103,
+            0.6252470178820719,
+            0.6601241926620537,
+            0.7086240324301005,
+            0.7412754736095994,
+            0.7665998893787089,
+            0.789350919128467,
+            0.8087528747259614,
+            0.8331837089045674,
+            0.8547239319942707,
+            0.8810421668071797,
+            0.9098786802609986
+          ]
+        }
+      }
+    },
+    {
+      "id": "S1",
+      "label": "[05] S1 DominantMaskElevationGray",
+      "role": "candidate",
+      "family": "dom_cy",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "cv_sel5": 0.0688908870967742,
+      "cv_sel5_std": 0.017309471952381777,
+      "cv_coverage5": 0.994375,
+      "cv_sel5_per_attack": {
+        "noise": 0.06094260752688172,
+        "compression": 0.0292505376344086,
+        "resize_jpeg": 0.10659059139784949,
+        "gamma": 0.014471774193548385,
+        "crop": 0.1331989247311828
+      },
+      "cv_sel6": null,
+      "full_dev_sel5": 0.030000000000000006,
+      "full_dev_sel6": null,
+      "spec": {
+        "class": "GraySpec",
+        "params": {
+          "name": "S1",
+          "field": "cy",
+          "n_bits": 5,
+          "rank": "dom",
+          "scale": 1.0
+        },
+        "fitted": {
+          "edges": [
+            0.08189389669356702,
+            0.1164452898469253,
+            0.1379089397118338,
+            0.15868396011834068,
+            0.17778122720966333,
+            0.20171784856420508,
+            0.21885541840909023,
+            0.24777764265474803,
+            0.2721431996298634,
+            0.29800364928739376,
+            0.33450464196759966,
+            0.3713761689791896,
+            0.4105184934341982,
+            0.43579013946870576,
+            0.46613843266047655,
+            0.4898009110207546,
+            0.5012433526163028,
+            0.5205556195804749,
+            0.5453335439917699,
+            0.5802282520534103,
+            0.6252470178820719,
+            0.6601241926620537,
+            0.7086240324301005,
+            0.7412754736095994,
+            0.7665998893787089,
+            0.789350919128467,
+            0.8087528747259614,
+            0.8331837089045674,
+            0.8547239319942707,
+            0.8810421668071797,
+            0.9098786802609986
+          ]
+        }
+      }
+    },
+    {
+      "id": "quad_dct|quad|field=a2_noramp",
+      "label": "Quad DCT [S5] / quad / field=a2_noramp",
+      "role": "candidate",
+      "family": "quad_dct",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "cv_sel5": 0.07370407582499074,
+      "cv_sel5_std": 0.022286501779194785,
+      "cv_coverage5": 0.9778125,
+      "cv_sel5_per_attack": {
+        "noise": 0.08296379310344829,
+        "compression": 0.04332012884686689,
+        "resize_jpeg": 0.11046116981831668,
+        "gamma": 0.016076941972562108,
+        "crop": 0.11569834538375975
+      },
+      "cv_sel6": null,
+      "full_dev_sel5": 0.01875,
+      "full_dev_sel6": null,
+      "spec": {
+        "class": "SignSpec",
+        "params": {
+          "name": "quad_dct|quad|field=a2_noramp",
+          "field": "qdct_a2_noramp",
+          "thr": 0.0,
+          "n": 5,
+          "rank": "quad",
+          "sim": false,
+          "scale": 1.0
+        },
+        "fitted": {}
+      }
+    },
+    {
+      "id": "S5",
+      "label": "[05] S5 QuadraticMaskDCT",
+      "role": "candidate",
+      "family": "quad_dct",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "cv_sel5": 0.08360142195031518,
+      "cv_sel5_std": 0.0184786711901673,
+      "cv_coverage5": 0.9803125,
+      "cv_sel5_per_attack": {
+        "noise": 0.08497466629588432,
+        "compression": 0.06309241750092695,
+        "resize_jpeg": 0.11966560993696701,
+        "gamma": 0.041628930292918066,
+        "crop": 0.10864548572487949
+      },
+      "cv_sel6": null,
+      "full_dev_sel5": 0.0175,
+      "full_dev_sel6": null,
+      "spec": {
+        "class": "SignSpec",
+        "params": {
+          "name": "S5",
+          "field": "qdct_a2_ramp",
+          "thr": 0.0,
+          "n": 5,
+          "rank": "quad",
+          "sim": false,
+          "scale": 1.0
+        },
+        "fitted": {}
+      }
+    },
+    {
+      "id": "SAMbin",
+      "label": "[02] SAMAdapter(binary)",
+      "role": "baseline",
+      "family": "sam_bin16",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "cv_sel5": 0.18471472026979074,
+      "cv_sel5_std": 0.01864813375820435,
+      "cv_coverage5": 0.8290625,
+      "cv_sel5_per_attack": {
+        "noise": 0.1521628343581567,
+        "compression": 0.1327467021245732,
+        "resize_jpeg": 0.2203834639368073,
+        "gamma": 0.04211376207334228,
+        "crop": 0.3761668388560742
+      },
+      "cv_sel6": 0.17950836855969132,
+      "full_dev_sel5": 0.17806451612903226,
+      "full_dev_sel6": 0.1747126436781609,
+      "spec": {
+        "class": "SignSpec",
+        "params": {
+          "name": "SAMbin",
+          "field": "sam_bin_d",
+          "thr": 0.02,
+          "n": null,
+          "rank": "none",
+          "sim": false,
+          "scale": 1.0
+        },
+        "fitted": {}
+      }
+    },
+    {
+      "id": "A1",
+      "label": "[04] A1 GrayRMean (non-seg)",
+      "role": "reference",
+      "family": "r_mean",
+      "is_segmentation": false,
+      "uses_sim": false,
+      "cv_sel5": 0.1180326612903226,
+      "cv_sel5_std": 0.006245384078499998,
+      "cv_coverage5": 0.99875,
+      "cv_sel5_per_attack": {
+        "noise": 0.00037500000000000006,
+        "compression": 0.000125,
+        "resize_jpeg": 0.000125,
+        "gamma": 0.4259697580645161,
+        "crop": 0.16356854838709675
+      },
+      "cv_sel6": 0.1342343822192903,
+      "full_dev_sel5": 0.1,
+      "full_dev_sel6": 0.1296875,
+      "spec": {
+        "class": "GraySpec",
+        "params": {
+          "name": "A1",
+          "field": "r_mean",
+          "n_bits": 6,
+          "rank": "margin",
+          "scale": 1.0
+        },
+        "fitted": {
+          "edges": [
+            52.87149800395333,
+            60.51449151470588,
+            66.11701575036469,
+            71.61814439402809,
+            75.01395820690053,
+            78.16873964817268,
+            80.78446388457513,
+            83.59506427890258,
+            86.20478260260313,
+            87.96902593464611,
+            90.89676356589148,
+            91.99034362268857,
+            93.88605800854253,
+            95.00904153851204,
+            96.6438037109375,
+            97.78090898627387,
+            99.24426673460721,
+            100.82538073697917,
+            102.32919718424479,
+            103.28906894762409,
+            104.98537287250487,
+            105.75468202712725,
+            107.70593250256749,
+            109.27275189568014,
+            110.47711939516049,
+            111.63537518103448,
+            112.82514221270816,
+            113.67413675342087,
+            114.70087879565645,
+            116.14370444421336,
+            117.24105275081166,
+            118.89108228914549,
+            119.95165918758164,
+            120.83797549019607,
+            121.59905954314223,
+            122.78670244752831,
+            123.88748883010115,
+            125.62805503531678,
+            126.3481689453125,
+            127.89079945882162,
+            129.06596558765185,
+            130.15868318437134,
+            131.0652540009758,
+            132.8428865559896,
+            134.33489786623022,
+            135.87893043569554,
+            137.48394225260415,
+            139.43011307753238,
+            140.94556803385416,
+            142.60043639496553,
+            144.86567609795495,
+            147.1559246226667,
+            149.61952477770052,
+            151.66020153703772,
+            154.2303957530679,
+            156.99663337126572,
+            160.0920457411563,
+            161.8881469100561,
+            166.6519028285786,
+            170.65415157781862,
+            175.3509877167104,
+            184.47638424097065,
+            191.0948510094848
+          ]
+        }
+      }
+    }
+  ],
+  "rule_trace": [
+    {
+      "rank": 1,
+      "id": "dom_cy|dom|consts x2.0",
+      "label": "Dominant cy [S1] / dom / consts x2.0",
+      "family": "dom_cy",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.0669513440860215,
+      "cv_sel5_std": 0.017223383484349895,
+      "cv_coverage5": 0.994375,
+      "cv_sel5_per_attack": {
+        "noise": 0.060484811827956994,
+        "compression": 0.028946102150537632,
+        "resize_jpeg": 0.10417526881720432,
+        "gamma": 0.01459274193548387,
+        "crop": 0.12655779569892472
+      },
+      "decision": "FINALIST #1"
+    },
+    {
+      "rank": 2,
+      "id": "S1",
+      "label": "[05] S1 DominantMaskElevationGray",
+      "family": "dom_cy",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.0688908870967742,
+      "cv_sel5_std": 0.017309471952381777,
+      "cv_coverage5": 0.994375,
+      "cv_sel5_per_attack": {
+        "noise": 0.06094260752688172,
+        "compression": 0.0292505376344086,
+        "resize_jpeg": 0.10659059139784949,
+        "gamma": 0.014471774193548385,
+        "crop": 0.1331989247311828
+      },
+      "decision": "FINALIST #2"
+    },
+    {
+      "rank": 3,
+      "id": "dom_cy|dom",
+      "label": "Dominant cy [S1] / dom",
+      "family": "dom_cy",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": "S1",
+      "cv_sel5": 0.0688908870967742,
+      "cv_sel5_std": 0.017309471952381777,
+      "cv_coverage5": 0.994375,
+      "cv_sel5_per_attack": {
+        "noise": 0.06094260752688172,
+        "compression": 0.0292505376344086,
+        "resize_jpeg": 0.10659059139784949,
+        "gamma": 0.014471774193548385,
+        "crop": 0.1331989247311828
+      },
+      "decision": "skip: same spec as S1"
+    },
+    {
+      "rank": 4,
+      "id": "dom_cy|quad",
+      "label": "Dominant cy [S1] / quad",
+      "family": "dom_cy",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.06990965053763441,
+      "cv_sel5_std": 0.01529711980519407,
+      "cv_coverage5": 0.994375,
+      "cv_sel5_per_attack": {
+        "noise": 0.052789247311827964,
+        "compression": 0.029481854838709673,
+        "resize_jpeg": 0.10241303763440861,
+        "gamma": 0.011633064516129034,
+        "crop": 0.15323104838709678
+      },
+      "decision": "skip: family cap (dom_cy already has 2)"
+    },
+    {
+      "rank": 5,
+      "id": "dom_cy|dom|consts x0.5",
+      "label": "Dominant cy [S1] / dom / consts x0.5",
+      "family": "dom_cy",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.07330653225806451,
+      "cv_sel5_std": 0.01862910803276727,
+      "cv_coverage5": 0.994375,
+      "cv_sel5_per_attack": {
+        "noise": 0.06654986559139785,
+        "compression": 0.029619892473118282,
+        "resize_jpeg": 0.11219381720430106,
+        "gamma": 0.016221774193548387,
+        "crop": 0.14194731182795697
+      },
+      "decision": "skip: family cap (dom_cy already has 2)"
+    },
+    {
+      "rank": 6,
+      "id": "quad_dct|quad|field=a2_noramp",
+      "label": "Quad DCT [S5] / quad / field=a2_noramp",
+      "family": "quad_dct",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.07370407582499074,
+      "cv_sel5_std": 0.022286501779194785,
+      "cv_coverage5": 0.9778125,
+      "cv_sel5_per_attack": {
+        "noise": 0.08296379310344829,
+        "compression": 0.04332012884686689,
+        "resize_jpeg": 0.11046116981831668,
+        "gamma": 0.016076941972562108,
+        "crop": 0.11569834538375975
+      },
+      "decision": "FINALIST #3"
+    },
+    {
+      "rank": 7,
+      "id": "S5",
+      "label": "[05] S5 QuadraticMaskDCT",
+      "family": "quad_dct",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.08360142195031518,
+      "cv_sel5_std": 0.0184786711901673,
+      "cv_coverage5": 0.9803125,
+      "cv_sel5_per_attack": {
+        "noise": 0.08497466629588432,
+        "compression": 0.06309241750092695,
+        "resize_jpeg": 0.11966560993696701,
+        "gamma": 0.041628930292918066,
+        "crop": 0.10864548572487949
+      },
+      "decision": "FINALIST #4"
+    },
+    {
+      "rank": 8,
+      "id": "quad_dct|quad",
+      "label": "Quad DCT [S5] / quad",
+      "family": "quad_dct",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": "S5",
+      "cv_sel5": 0.08360142195031518,
+      "cv_sel5_std": 0.0184786711901673,
+      "cv_coverage5": 0.9803125,
+      "cv_sel5_per_attack": {
+        "noise": 0.08497466629588432,
+        "compression": 0.06309241750092695,
+        "resize_jpeg": 0.11966560993696701,
+        "gamma": 0.041628930292918066,
+        "crop": 0.10864548572487949
+      },
+      "decision": "skip: same spec as S5"
+    },
+    {
+      "rank": 9,
+      "id": "dom_a1|quad",
+      "label": "Dominant a1 [S2] / quad",
+      "family": "dom_a1",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.08784153225806453,
+      "cv_sel5_std": 0.017887078099084172,
+      "cv_coverage5": 0.9971875,
+      "cv_sel5_per_attack": {
+        "noise": 0.07279233870967743,
+        "compression": 0.03550403225806451,
+        "resize_jpeg": 0.10106854838709678,
+        "gamma": 0.015602822580645164,
+        "crop": 0.21423991935483866
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 10,
+      "id": "quad_dct|dom",
+      "label": "Quad DCT [S5] / dom",
+      "family": "quad_dct",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.09139550519095292,
+      "cv_sel5_std": 0.02015775177262114,
+      "cv_coverage5": 0.9803125,
+      "cv_sel5_per_attack": {
+        "noise": 0.08610617352614015,
+        "compression": 0.06876869670003709,
+        "resize_jpeg": 0.1504186967000371,
+        "gamma": 0.04374205135335558,
+        "crop": 0.10794190767519467
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 11,
+      "id": "dom_a1|dom|consts x2.0",
+      "label": "Dominant a1 [S2] / dom / consts x2.0",
+      "family": "dom_a1",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.09141048387096774,
+      "cv_sel5_std": 0.017347553989611235,
+      "cv_coverage5": 0.9971875,
+      "cv_sel5_per_attack": {
+        "noise": 0.0669375,
+        "compression": 0.035586693548387095,
+        "resize_jpeg": 0.11401411290322583,
+        "gamma": 0.018618951612903226,
+        "crop": 0.2218951612903226
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 12,
+      "id": "quad_dct|margin|field=a2_noramp",
+      "label": "Quad DCT [S5] / margin / field=a2_noramp",
+      "family": "quad_dct",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.09152370782350759,
+      "cv_sel5_std": 0.02339957139570021,
+      "cv_coverage5": 0.9778125,
+      "cv_sel5_per_attack": {
+        "noise": 0.09541608268446425,
+        "compression": 0.059449244530960337,
+        "resize_jpeg": 0.15573297645532075,
+        "gamma": 0.019984631071560996,
+        "crop": 0.12703560437523176
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 13,
+      "id": "S2",
+      "label": "[05] S2 DominantMaskAreaGray",
+      "family": "dom_a1",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.09167943548387099,
+      "cv_sel5_std": 0.018982140285315415,
+      "cv_coverage5": 0.9971875,
+      "cv_sel5_per_attack": {
+        "noise": 0.07077016129032257,
+        "compression": 0.03600604838709678,
+        "resize_jpeg": 0.11797580645161292,
+        "gamma": 0.019052419354838708,
+        "crop": 0.2145927419354839
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 14,
+      "id": "dom_a1|dom",
+      "label": "Dominant a1 [S2] / dom",
+      "family": "dom_a1",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": "S2",
+      "cv_sel5": 0.09167943548387099,
+      "cv_sel5_std": 0.018982140285315415,
+      "cv_coverage5": 0.9971875,
+      "cv_sel5_per_attack": {
+        "noise": 0.07077016129032257,
+        "compression": 0.03600604838709678,
+        "resize_jpeg": 0.11797580645161292,
+        "gamma": 0.019052419354838708,
+        "crop": 0.2145927419354839
+      },
+      "decision": "skip: same spec as S2"
+    },
+    {
+      "rank": 15,
+      "id": "quad_dct|quad|field=a1_ramp",
+      "label": "Quad DCT [S5] / quad / field=a1_ramp",
+      "family": "quad_dct",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.09185864108268448,
+      "cv_sel5_std": 0.016776581502625593,
+      "cv_coverage5": 0.9840625,
+      "cv_sel5_per_attack": {
+        "noise": 0.09648054783092327,
+        "compression": 0.06909497126436782,
+        "resize_jpeg": 0.13979491101223585,
+        "gamma": 0.036961267148683724,
+        "crop": 0.11696150815721174
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 16,
+      "id": "dom_a1|dom|consts x0.5",
+      "label": "Dominant a1 [S2] / dom / consts x0.5",
+      "family": "dom_a1",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.09831008064516128,
+      "cv_sel5_std": 0.018434046326385303,
+      "cv_coverage5": 0.9971875,
+      "cv_sel5_per_attack": {
+        "noise": 0.08024395161290322,
+        "compression": 0.042911290322580654,
+        "resize_jpeg": 0.127875,
+        "gamma": 0.024397177419354835,
+        "crop": 0.21612298387096776
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 17,
+      "id": "quad3|quad|field=a2_noramp",
+      "label": "Quad 3x3 [S3] / quad / field=a2_noramp",
+      "family": "quad3",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.10445419937496689,
+      "cv_sel5_std": 0.018576491916377554,
+      "cv_coverage5": 0.9775,
+      "cv_sel5_per_attack": {
+        "noise": 0.11854656033158535,
+        "compression": 0.060557763917580366,
+        "resize_jpeg": 0.15544888699083637,
+        "gamma": 0.02658499854335505,
+        "crop": 0.16113278709147733
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 18,
+      "id": "quad_dct|margin",
+      "label": "Quad DCT [S5] / margin",
+      "family": "quad_dct",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.10570569150908417,
+      "cv_sel5_std": 0.022118498083607534,
+      "cv_coverage5": 0.9803125,
+      "cv_sel5_per_attack": {
+        "noise": 0.10023155357804966,
+        "compression": 0.08534720522803114,
+        "resize_jpeg": 0.17332905079718205,
+        "gamma": 0.05302722932888395,
+        "crop": 0.11659341861327402
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 19,
+      "id": "quad_dct|margin|field=a1_ramp",
+      "label": "Quad DCT [S5] / margin / field=a1_ramp",
+      "family": "quad_dct",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.10738127456433075,
+      "cv_sel5_std": 0.01755884352184106,
+      "cv_coverage5": 0.9840625,
+      "cv_sel5_per_attack": {
+        "noise": 0.10741722284019282,
+        "compression": 0.07811726918798667,
+        "resize_jpeg": 0.17365724416017797,
+        "gamma": 0.048760126992955136,
+        "crop": 0.1289545096403411
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 20,
+      "id": "conf_dct|quad",
+      "label": "Confident DCT [A5] / quad",
+      "family": "conf_dct",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.10776077572964672,
+      "cv_sel5_std": 0.02027434947467155,
+      "cv_coverage5": 0.9903125,
+      "cv_sel5_per_attack": {
+        "noise": 0.12118365975422428,
+        "compression": 0.07631380568356376,
+        "resize_jpeg": 0.16522139016897083,
+        "gamma": 0.03032033410138249,
+        "crop": 0.1457646889400922
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 21,
+      "id": "A2",
+      "label": "[04] A2 ChannelSimConfidentSAM",
+      "family": "conf4",
+      "is_segmentation": true,
+      "uses_sim": true,
+      "alias_of": null,
+      "cv_sel5": 0.11329889473753905,
+      "cv_sel5_std": 0.014220947691883663,
+      "cv_coverage5": 0.9578125,
+      "cv_sel5_per_attack": {
+        "noise": 0.11804861105593517,
+        "compression": 0.06209455959664178,
+        "resize_jpeg": 0.17170799863605063,
+        "gamma": 0.027740164667090426,
+        "crop": 0.18690313973197736
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 22,
+      "id": "conf_dct|dom",
+      "label": "Confident DCT [A5] / dom",
+      "family": "conf_dct",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.11533769585253457,
+      "cv_sel5_std": 0.018386455586541638,
+      "cv_coverage5": 0.9903125,
+      "cv_sel5_per_attack": {
+        "noise": 0.12773924731182798,
+        "compression": 0.07882029569892475,
+        "resize_jpeg": 0.18136278801843317,
+        "gamma": 0.031353763440860216,
+        "crop": 0.15741238479262673
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 23,
+      "id": "top2_ratio|quad",
+      "label": "Top-2 ratio [S4] / quad",
+      "family": "top2_ratio",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.11585645161290321,
+      "cv_sel5_std": 0.018635010840679922,
+      "cv_coverage5": 0.9959375,
+      "cv_sel5_per_attack": {
+        "noise": 0.11361693548387096,
+        "compression": 0.06627217741935483,
+        "resize_jpeg": 0.1723004032258065,
+        "gamma": 0.03542943548387097,
+        "crop": 0.1916633064516129
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 24,
+      "id": "S3",
+      "label": "[05] S3 QuadraticMaskNeighbor",
+      "family": "quad3",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.11684497934212619,
+      "cv_sel5_std": 0.01970098696576649,
+      "cv_coverage5": 0.9703125,
+      "cv_sel5_per_attack": {
+        "noise": 0.119811473727422,
+        "compression": 0.07880342973674453,
+        "resize_jpeg": 0.1875540792679697,
+        "gamma": 0.044347225753482704,
+        "crop": 0.15370868822501194
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 25,
+      "id": "quad3|quad",
+      "label": "Quad 3x3 [S3] / quad",
+      "family": "quad3",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": "S3",
+      "cv_sel5": 0.11684497934212619,
+      "cv_sel5_std": 0.01970098696576649,
+      "cv_coverage5": 0.9703125,
+      "cv_sel5_per_attack": {
+        "noise": 0.119811473727422,
+        "compression": 0.07880342973674453,
+        "resize_jpeg": 0.1875540792679697,
+        "gamma": 0.044347225753482704,
+        "crop": 0.15370868822501194
+      },
+      "decision": "skip: same spec as S3"
+    },
+    {
+      "rank": 26,
+      "id": "dom_cy|margin",
+      "label": "Dominant cy [S1] / margin",
+      "family": "dom_cy",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.11696333333333332,
+      "cv_sel5_std": 0.022651298488276444,
+      "cv_coverage5": 0.994375,
+      "cv_sel5_per_attack": {
+        "noise": 0.11854771505376345,
+        "compression": 0.06799301075268818,
+        "resize_jpeg": 0.17613857526881715,
+        "gamma": 0.032442473118279566,
+        "crop": 0.1896948924731183
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 27,
+      "id": "top2_ratio|dom",
+      "label": "Top-2 ratio [S4] / dom",
+      "family": "top2_ratio",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.1170641129032258,
+      "cv_sel5_std": 0.015006963453699632,
+      "cv_coverage5": 0.9959375,
+      "cv_sel5_per_attack": {
+        "noise": 0.11783064516129034,
+        "compression": 0.07051612903225807,
+        "resize_jpeg": 0.16894354838709677,
+        "gamma": 0.03277620967741936,
+        "crop": 0.19525403225806445
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 28,
+      "id": "dom_a1|margin",
+      "label": "Dominant a1 [S2] / margin",
+      "family": "dom_a1",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.11771209677419354,
+      "cv_sel5_std": 0.02390900591546551,
+      "cv_coverage5": 0.9971875,
+      "cv_sel5_per_attack": {
+        "noise": 0.09901008064516129,
+        "compression": 0.055145161290322584,
+        "resize_jpeg": 0.1617540322580645,
+        "gamma": 0.029838709677419355,
+        "crop": 0.2428125
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 29,
+      "id": "quad3|quad|field=a1_ramp",
+      "label": "Quad 3x3 [S3] / quad / field=a1_ramp",
+      "family": "quad3",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.11797155913978495,
+      "cv_sel5_std": 0.0189432030992944,
+      "cv_coverage5": 0.9765625,
+      "cv_sel5_per_attack": {
+        "noise": 0.12437177419354839,
+        "compression": 0.09003655913978495,
+        "resize_jpeg": 0.17200040322580648,
+        "gamma": 0.052730107526881724,
+        "crop": 0.15071895161290327
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 30,
+      "id": "A1",
+      "label": "[04] A1 GrayRMean (non-seg)",
+      "family": "r_mean",
+      "is_segmentation": false,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.1180326612903226,
+      "cv_sel5_std": 0.006245384078499998,
+      "cv_coverage5": 0.99875,
+      "cv_sel5_per_attack": {
+        "noise": 0.00037500000000000006,
+        "compression": 0.000125,
+        "resize_jpeg": 0.000125,
+        "gamma": 0.4259697580645161,
+        "crop": 0.16356854838709675
+      },
+      "decision": "skip: not segmentation-based"
+    },
+    {
+      "rank": 31,
+      "id": "quad_dct|quad|field=union",
+      "label": "Quad DCT [S5] / quad / field=union",
+      "family": "quad_dct",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.1191025435669262,
+      "cv_sel5_std": 0.018829803355328512,
+      "cv_coverage5": 0.9878125,
+      "cv_sel5_per_attack": {
+        "noise": 0.1278833796811272,
+        "compression": 0.09291887282165372,
+        "resize_jpeg": 0.17274727938450127,
+        "gamma": 0.03517020300333704,
+        "crop": 0.1667929829440119
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 32,
+      "id": "S4",
+      "label": "[05] S4 Top2MaskAreaRatioGray",
+      "family": "top2_ratio",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.12056129032258064,
+      "cv_sel5_std": 0.018877476545015124,
+      "cv_coverage5": 0.9959375,
+      "cv_sel5_per_attack": {
+        "noise": 0.11789919354838709,
+        "compression": 0.06951209677419355,
+        "resize_jpeg": 0.1729052419354839,
+        "gamma": 0.03848185483870968,
+        "crop": 0.20400806451612905
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 33,
+      "id": "top2_ratio|own",
+      "label": "Top-2 ratio [S4] / own",
+      "family": "top2_ratio",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": "S4",
+      "cv_sel5": 0.12056129032258064,
+      "cv_sel5_std": 0.018877476545015124,
+      "cv_coverage5": 0.9959375,
+      "cv_sel5_per_attack": {
+        "noise": 0.11789919354838709,
+        "compression": 0.06951209677419355,
+        "resize_jpeg": 0.1729052419354839,
+        "gamma": 0.03848185483870968,
+        "crop": 0.20400806451612905
+      },
+      "decision": "skip: same spec as S4"
+    },
+    {
+      "rank": 34,
+      "id": "conf4|dom",
+      "label": "Confident 4x4 [A4] / dom",
+      "family": "conf4",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.1210162340431167,
+      "cv_sel5_std": 0.020707792390892477,
+      "cv_coverage5": 0.9578125,
+      "cv_sel5_per_attack": {
+        "noise": 0.11979315972773982,
+        "compression": 0.07562172784575455,
+        "resize_jpeg": 0.1785490876105726,
+        "gamma": 0.04127205161820011,
+        "crop": 0.1898451434133164
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 35,
+      "id": "conf4|quad",
+      "label": "Confident 4x4 [A4] / quad",
+      "family": "conf4",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.12117454486466447,
+      "cv_sel5_std": 0.019387417351464802,
+      "cv_coverage5": 0.9578125,
+      "cv_sel5_per_attack": {
+        "noise": 0.12882146300121827,
+        "compression": 0.07690526246093544,
+        "resize_jpeg": 0.17737726177233967,
+        "gamma": 0.03642774246517295,
+        "crop": 0.18634099462365591
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 36,
+      "id": "top2_ratio|own|consts x2.0",
+      "label": "Top-2 ratio [S4] / own / consts x2.0",
+      "family": "top2_ratio",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.12193749999999999,
+      "cv_sel5_std": 0.018755212053075464,
+      "cv_coverage5": 0.9959375,
+      "cv_sel5_per_attack": {
+        "noise": 0.12214919354838713,
+        "compression": 0.07189717741935485,
+        "resize_jpeg": 0.17434274193548382,
+        "gamma": 0.03822983870967742,
+        "crop": 0.2030685483870968
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 37,
+      "id": "A5",
+      "label": "[04] A5 ConfidentSAMDCT",
+      "family": "conf_dct",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.12244752688172043,
+      "cv_sel5_std": 0.018521097797690983,
+      "cv_coverage5": 0.9903125,
+      "cv_sel5_per_attack": {
+        "noise": 0.13391361367127497,
+        "compression": 0.08883792242703534,
+        "resize_jpeg": 0.19074045698924735,
+        "gamma": 0.029411367127496164,
+        "crop": 0.16933427419354838
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 38,
+      "id": "conf_dct|margin",
+      "label": "Confident DCT [A5] / margin",
+      "family": "conf_dct",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": "A5",
+      "cv_sel5": 0.12244752688172043,
+      "cv_sel5_std": 0.018521097797690983,
+      "cv_coverage5": 0.9903125,
+      "cv_sel5_per_attack": {
+        "noise": 0.13391361367127497,
+        "compression": 0.08883792242703534,
+        "resize_jpeg": 0.19074045698924735,
+        "gamma": 0.029411367127496164,
+        "crop": 0.16933427419354838
+      },
+      "decision": "skip: same spec as A5"
+    },
+    {
+      "rank": 39,
+      "id": "dom_a1|none",
+      "label": "Dominant a1 [S2] / none",
+      "family": "dom_a1",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.12530282258064518,
+      "cv_sel5_std": 0.022329294113738702,
+      "cv_coverage5": 0.9971875,
+      "cv_sel5_per_attack": {
+        "noise": 0.09861693548387096,
+        "compression": 0.07361088709677419,
+        "resize_jpeg": 0.1604959677419355,
+        "gamma": 0.038306451612903226,
+        "crop": 0.25548387096774194
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 40,
+      "id": "quad3|margin|field=a2_noramp",
+      "label": "Quad 3x3 [S3] / margin / field=a2_noramp",
+      "family": "quad3",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.12530294427670957,
+      "cv_sel5_std": 0.023289407551394713,
+      "cv_coverage5": 0.9775,
+      "cv_sel5_per_attack": {
+        "noise": 0.14517044136341967,
+        "compression": 0.07473978627045924,
+        "resize_jpeg": 0.18824908761057257,
+        "gamma": 0.03939933656443668,
+        "crop": 0.17895606957465965
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 41,
+      "id": "top2_ratio|own|consts x0.5",
+      "label": "Top-2 ratio [S4] / own / consts x0.5",
+      "family": "top2_ratio",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.1264516129032258,
+      "cv_sel5_std": 0.01819548845038162,
+      "cv_coverage5": 0.9959375,
+      "cv_sel5_per_attack": {
+        "noise": 0.12495766129032257,
+        "compression": 0.07378629032258065,
+        "resize_jpeg": 0.1855766129032258,
+        "gamma": 0.04141935483870969,
+        "crop": 0.2065181451612903
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 42,
+      "id": "quad3|dom",
+      "label": "Quad 3x3 [S3] / dom",
+      "family": "quad3",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.12743134276179885,
+      "cv_sel5_std": 0.020993514281267164,
+      "cv_coverage5": 0.9703125,
+      "cv_sel5_per_attack": {
+        "noise": 0.12596064542613486,
+        "compression": 0.0776327559722443,
+        "resize_jpeg": 0.21455652643148476,
+        "gamma": 0.060191550135070715,
+        "crop": 0.15881523584405957
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 43,
+      "id": "dom_cy|none",
+      "label": "Dominant cy [S1] / none",
+      "family": "dom_cy",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.12840844086021508,
+      "cv_sel5_std": 0.023942769148037994,
+      "cv_coverage5": 0.994375,
+      "cv_sel5_per_attack": {
+        "noise": 0.11416639784946238,
+        "compression": 0.08959072580645162,
+        "resize_jpeg": 0.18044798387096772,
+        "gamma": 0.04263306451612903,
+        "crop": 0.21520403225806453
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 44,
+      "id": "top2_ratio|margin",
+      "label": "Top-2 ratio [S4] / margin",
+      "family": "top2_ratio",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.1302366935483871,
+      "cv_sel5_std": 0.020139300633048147,
+      "cv_coverage5": 0.9959375,
+      "cv_sel5_per_attack": {
+        "noise": 0.13306854838709675,
+        "compression": 0.08073387096774193,
+        "resize_jpeg": 0.20059475806451618,
+        "gamma": 0.039451612903225804,
+        "crop": 0.19733467741935487
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 45,
+      "id": "quad3|quad|field=union",
+      "label": "Quad 3x3 [S3] / quad / field=union",
+      "family": "quad3",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.13431735168705972,
+      "cv_sel5_std": 0.02109021583329198,
+      "cv_coverage5": 0.9490625,
+      "cv_sel5_per_attack": {
+        "noise": 0.1392370875046348,
+        "compression": 0.10853893678160921,
+        "resize_jpeg": 0.1985168381535039,
+        "gamma": 0.04935501019651464,
+        "crop": 0.175938885799036
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 46,
+      "id": "quad_dct|margin|field=union",
+      "label": "Quad DCT [S5] / margin / field=union",
+      "family": "quad_dct",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.13493219873934004,
+      "cv_sel5_std": 0.021940783808988562,
+      "cv_coverage5": 0.9878125,
+      "cv_sel5_per_attack": {
+        "noise": 0.14838171579532813,
+        "compression": 0.09811101223581759,
+        "resize_jpeg": 0.18694742769744155,
+        "gamma": 0.04475831015943641,
+        "crop": 0.19646252780867635
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 47,
+      "id": "quad3|margin",
+      "label": "Quad 3x3 [S3] / margin",
+      "family": "quad3",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.1376347685258753,
+      "cv_sel5_std": 0.023991667260846002,
+      "cv_coverage5": 0.9703125,
+      "cv_sel5_per_attack": {
+        "noise": 0.14144006634355635,
+        "compression": 0.09603326381164257,
+        "resize_jpeg": 0.22173593940357011,
+        "gamma": 0.05970369789183749,
+        "crop": 0.1692608751787701
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 48,
+      "id": "A4",
+      "label": "[04] A4 ConfidentSAM",
+      "family": "conf4",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.13790027702738494,
+      "cv_sel5_std": 0.022146178568166308,
+      "cv_coverage5": 0.9578125,
+      "cv_sel5_per_attack": {
+        "noise": 0.15090768446421954,
+        "compression": 0.08924275054293132,
+        "resize_jpeg": 0.20243214020869754,
+        "gamma": 0.03923368027967583,
+        "crop": 0.20768512964140054
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 49,
+      "id": "conf4|margin",
+      "label": "Confident 4x4 [A4] / margin",
+      "family": "conf4",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": "A4",
+      "cv_sel5": 0.13790027702738494,
+      "cv_sel5_std": 0.022146178568166308,
+      "cv_coverage5": 0.9578125,
+      "cv_sel5_per_attack": {
+        "noise": 0.15090768446421954,
+        "compression": 0.08924275054293132,
+        "resize_jpeg": 0.20243214020869754,
+        "gamma": 0.03923368027967583,
+        "crop": 0.20768512964140054
+      },
+      "decision": "skip: same spec as A4"
+    },
+    {
+      "rank": 50,
+      "id": "quad3|margin|field=a1_ramp",
+      "label": "Quad 3x3 [S3] / margin / field=a1_ramp",
+      "family": "quad3",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.1396003225806452,
+      "cv_sel5_std": 0.02595799209729007,
+      "cv_coverage5": 0.9765625,
+      "cv_sel5_per_attack": {
+        "noise": 0.14476129032258067,
+        "compression": 0.10292043010752688,
+        "resize_jpeg": 0.20306142473118283,
+        "gamma": 0.07150833333333334,
+        "crop": 0.17575013440860215
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 51,
+      "id": "quad3|margin|field=union",
+      "label": "Quad 3x3 [S3] / margin / field=union",
+      "family": "quad3",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.14950611420096402,
+      "cv_sel5_std": 0.019933551454887163,
+      "cv_coverage5": 0.9490625,
+      "cv_sel5_per_attack": {
+        "noise": 0.15311153133110866,
+        "compression": 0.11454241750092695,
+        "resize_jpeg": 0.22222170003707822,
+        "gamma": 0.0610169818316648,
+        "crop": 0.19663794030404155
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 52,
+      "id": "top2_ratio|none",
+      "label": "Top-2 ratio [S4] / none",
+      "family": "top2_ratio",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.15050806451612903,
+      "cv_sel5_std": 0.021277979376518687,
+      "cv_coverage5": 0.9959375,
+      "cv_sel5_per_attack": {
+        "noise": 0.13873387096774192,
+        "compression": 0.10296169354838712,
+        "resize_jpeg": 0.21844153225806454,
+        "gamma": 0.05436491935483872,
+        "crop": 0.23803830645161292
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 53,
+      "id": "conf4|none",
+      "label": "Confident 4x4 [A4] / none",
+      "family": "conf4",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.1508611671698713,
+      "cv_sel5_std": 0.021192459536726077,
+      "cv_coverage5": 0.9578125,
+      "cv_sel5_per_attack": {
+        "noise": 0.15705110572593886,
+        "compression": 0.10178933404841357,
+        "resize_jpeg": 0.21257944740187515,
+        "gamma": 0.05089058941151545,
+        "crop": 0.23199535926161347
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 54,
+      "id": "quad_dct|none",
+      "label": "Quad DCT [S5] / none",
+      "family": "quad_dct",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.15235956989247312,
+      "cv_sel5_std": 0.02224623571172046,
+      "cv_coverage5": 0.9803125,
+      "cv_sel5_per_attack": {
+        "noise": 0.14017455969595846,
+        "compression": 0.11682259454949946,
+        "resize_jpeg": 0.22059206989247315,
+        "gamma": 0.09477587133852432,
+        "crop": 0.18943275398591028
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 55,
+      "id": "conf_dct|none",
+      "label": "Confident DCT [A5] / none",
+      "family": "conf_dct",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.15505912058371737,
+      "cv_sel5_std": 0.021721929468222597,
+      "cv_coverage5": 0.9903125,
+      "cv_sel5_per_attack": {
+        "noise": 0.15662732334869434,
+        "compression": 0.12544698540706606,
+        "resize_jpeg": 0.2137775729646697,
+        "gamma": 0.06521207757296468,
+        "crop": 0.214231643625192
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 56,
+      "id": "quad3|none",
+      "label": "Quad 3x3 [S3] / none",
+      "family": "quad3",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.1558082840722496,
+      "cv_sel5_std": 0.02094280782166568,
+      "cv_coverage5": 0.9703125,
+      "cv_sel5_per_attack": {
+        "noise": 0.13574561748503633,
+        "compression": 0.12111799618623867,
+        "resize_jpeg": 0.22309893929763228,
+        "gamma": 0.08007914216854706,
+        "crop": 0.21899972522379366
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 57,
+      "id": "A3",
+      "label": "[04] A3 ChannelSimSAM",
+      "family": "sam_bin16",
+      "is_segmentation": true,
+      "uses_sim": true,
+      "alias_of": null,
+      "cv_sel5": 0.16864301470132959,
+      "cv_sel5_std": 0.015932761133930138,
+      "cv_coverage5": 0.8290625,
+      "cv_sel5_per_attack": {
+        "noise": 0.11665241823685228,
+        "compression": 0.10078839163876273,
+        "resize_jpeg": 0.193122072263208,
+        "gamma": 0.03340073730450792,
+        "crop": 0.39925145406331686
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 58,
+      "id": "sam_bin16|quad",
+      "label": "SAM binary 16x16 [02] / quad",
+      "family": "sam_bin16",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.1708096835660314,
+      "cv_sel5_std": 0.02049599175909488,
+      "cv_coverage5": 0.8290625,
+      "cv_sel5_per_attack": {
+        "noise": 0.12872916231306036,
+        "compression": 0.10927214277864955,
+        "resize_jpeg": 0.18988064505986543,
+        "gamma": 0.04017812561806565,
+        "crop": 0.38598834206051597
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 59,
+      "id": "sam_bin16|dom",
+      "label": "SAM binary 16x16 [02] / dom",
+      "family": "sam_bin16",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.1805930168403422,
+      "cv_sel5_std": 0.02123548233380347,
+      "cv_coverage5": 0.8290625,
+      "cv_sel5_per_attack": {
+        "noise": 0.1280463541833257,
+        "compression": 0.11795417981873754,
+        "resize_jpeg": 0.20621142132341536,
+        "gamma": 0.046458110888500694,
+        "crop": 0.40429501798773165
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 60,
+      "id": "sam_bin16|margin",
+      "label": "SAM binary 16x16 [02] / margin",
+      "family": "sam_bin16",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.18288332613457953,
+      "cv_sel5_std": 0.01806911348969458,
+      "cv_coverage5": 0.8290625,
+      "cv_sel5_per_attack": {
+        "noise": 0.13472235407548752,
+        "compression": 0.1172347896004268,
+        "resize_jpeg": 0.2180170858671009,
+        "gamma": 0.033844147787910915,
+        "crop": 0.41059825334197164
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 61,
+      "id": "SAMbin",
+      "label": "[02] SAMAdapter(binary)",
+      "family": "sam_bin16",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.18471472026979074,
+      "cv_sel5_std": 0.01864813375820435,
+      "cv_coverage5": 0.8290625,
+      "cv_sel5_per_attack": {
+        "noise": 0.1521628343581567,
+        "compression": 0.1327467021245732,
+        "resize_jpeg": 0.2203834639368073,
+        "gamma": 0.04211376207334228,
+        "crop": 0.3761668388560742
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 62,
+      "id": "sam_bin16|none",
+      "label": "SAM binary 16x16 [02] / none",
+      "family": "sam_bin16",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": "SAMbin",
+      "cv_sel5": 0.18471472026979074,
+      "cv_sel5_std": 0.01864813375820435,
+      "cv_coverage5": 0.8290625,
+      "cv_sel5_per_attack": {
+        "noise": 0.1521628343581567,
+        "compression": 0.1327467021245732,
+        "resize_jpeg": 0.2203834639368073,
+        "gamma": 0.04211376207334228,
+        "crop": 0.3761668388560742
+      },
+      "decision": "skip: same spec as SAMbin"
+    },
+    {
+      "rank": 63,
+      "id": "SAMcnt",
+      "label": "[02] SAMAdapter(count)",
+      "family": "sam_cnt16",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.20653073419319534,
+      "cv_sel5_std": 0.02157530201538973,
+      "cv_coverage5": 0.918125,
+      "cv_sel5_per_attack": {
+        "noise": 0.1792418082849257,
+        "compression": 0.1408573839392388,
+        "resize_jpeg": 0.23396003289957684,
+        "gamma": 0.06182579666707864,
+        "crop": 0.4167686491751564
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 64,
+      "id": "BBoxDist",
+      "label": "[02] BBoxDistanceAdapter",
+      "family": "bbox_dist",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.35017819892473123,
+      "cv_sel5_std": 0.02131566162533849,
+      "cv_coverage5": 0.9921875,
+      "cv_sel5_per_attack": {
+        "noise": 0.3778069892473118,
+        "compression": 0.3014162634408602,
+        "resize_jpeg": 0.46202701612903235,
+        "gamma": 0.1807479838709677,
+        "crop": 0.4288927419354839
+      },
+      "decision": "-"
+    },
+    {
+      "rank": 65,
+      "id": "MaskArea",
+      "label": "[02] MaskAreaAdapter",
+      "family": "mask_area",
+      "is_segmentation": true,
+      "uses_sim": false,
+      "alias_of": null,
+      "cv_sel5": 0.3900635802282009,
+      "cv_sel5_std": 0.021296718830648563,
+      "cv_coverage5": 0.8890625,
+      "cv_sel5_per_attack": {
+        "noise": 0.4097211766522111,
+        "compression": 0.37503921476990437,
+        "resize_jpeg": 0.46317119363395226,
+        "gamma": 0.23661685936030769,
+        "crop": 0.4657694567246292
+      },
+      "decision": "-"
+    }
+  ]
+}
