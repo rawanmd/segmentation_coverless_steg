@@ -1,0 +1,22 @@
+{
+ "seed": 2026,
+ "source": "dataset/imgs",
+ "splits": {
+  "dev": {
+   "count": 1000,
+   "dropped_unreadable": [],
+   "sha256": "2c3b697d6bdc9560d1ebe5da73e4cab49549bb0206b407ce431b1f8dfc528471"
+  },
+  "test_a": {
+   "count": 1289,
+   "dropped_unreadable": [],
+   "sha256": "4d90702c48291d7e0cba25354e6b6c9f492c47255dfd1477d03e599148ab8caa"
+  },
+  "test_b": {
+   "count": 2000,
+   "dropped_unreadable": [],
+   "sha256": "296240fce56b5801b99fac8d0a4e45295c93944decb02363043640846207327a"
+  }
+ },
+ "dev_existing_h5_images": 500
+}
