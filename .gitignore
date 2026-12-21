@@ -226,3 +226,6 @@ __marimo__/
 dataset/imgs/
 dataset/fresh_images.zip
 dataset/fresh/
+
+# Separate confirmatory mask exports and receipts
+dataset/validation-v1/

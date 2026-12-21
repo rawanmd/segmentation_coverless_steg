@@ -1,0 +1,128 @@
+{
+  "scope": "Historical TEST-A/B H5 replay, independent receiver, frozen parameters, no SAM inference",
+  "sha256": {
+    "validation/parity.py": "1e2e6be249eaed3a0fed678779b10898c3eec774f584bf999900edddbd35d6a7",
+    "quadratic_adapters.py": "846502156e3756f80db0f80f948d938ddc231d3fc1caa893fe48718a4b55ddb8",
+    "docs/adapter-validation/baseline.sha256": "c7116ed355712fd6e8515564a6b6f5bf40e1fdd795c420e4ae3e07c57ad706d4",
+    "finalists.json": "ddbf4ef6ae2e18ae217e432ba71455ecaf9edd142e9c5a58e52ebc9cf1462fae",
+    "fresh_eval.py": "9551c7b58c7311bd6667235e4f3c157f27e97c76a519f71e21e3d8297a1a1b16"
+  },
+  "verified_split_pins": {
+    "fresh_eval.py": "9551c7b58c7311bd6667235e4f3c157f27e97c76a519f71e21e3d8297a1a1b16",
+    "dev.txt": "2c3b697d6bdc9560d1ebe5da73e4cab49549bb0206b407ce431b1f8dfc528471",
+    "test_a.txt": "4d90702c48291d7e0cba25354e6b6c9f492c47255dfd1477d03e599148ab8caa",
+    "test_b.txt": "296240fce56b5801b99fac8d0a4e45295c93944decb02363043640846207327a"
+  },
+  "exact_keys_per_condition": {
+    "test_a": 1289,
+    "test_b": 2000
+  },
+  "checkpoint_sha256_from_exports": "ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912",
+  "results": {
+    "W1": {
+      "id": "quad_dct|quad|field=a2_noramp",
+      "exact_hashes_by_condition": {
+        "clean": 3289,
+        "noise": 3289,
+        "compression": 3289,
+        "resize_jpeg": 3289,
+        "gamma": 3289,
+        "crop": 3289
+      },
+      "exact_hashes": 19734,
+      "exact_clean_margin_vectors": 3289,
+      "matched_heads": 32,
+      "pooled_errors_per_160": {
+        "noise": 2,
+        "compression": 0,
+        "resize_jpeg": 10,
+        "gamma": 0,
+        "crop": 5
+      },
+      "pooled_errors_per_800": 17,
+      "pooled_sel_at_5": 0.02125,
+      "split_ranks": {
+        "test_a": 2,
+        "test_b": 2
+      },
+      "message_count": 45,
+      "library_ber": 0.02243945714779048,
+      "mean_within_attack_ber_variance": 0.0005624728883838838,
+      "distinct_carriers_per_message_range": [
+        6,
+        19
+      ],
+      "message_attack_pairs_matching_reference": 225
+    },
+    "W2": {
+      "id": "S5",
+      "exact_hashes_by_condition": {
+        "clean": 3289,
+        "noise": 3289,
+        "compression": 3289,
+        "resize_jpeg": 3289,
+        "gamma": 3289,
+        "crop": 3289
+      },
+      "exact_hashes": 19734,
+      "exact_clean_margin_vectors": 3289,
+      "matched_heads": 32,
+      "pooled_errors_per_160": {
+        "noise": 3,
+        "compression": 2,
+        "resize_jpeg": 14,
+        "gamma": 0,
+        "crop": 7
+      },
+      "pooled_errors_per_800": 26,
+      "pooled_sel_at_5": 0.0325,
+      "split_ranks": {
+        "test_a": 1,
+        "test_b": 4
+      },
+      "message_count": 45,
+      "library_ber": 0.029401017192683863,
+      "mean_within_attack_ber_variance": 0.0007814989469873641,
+      "distinct_carriers_per_message_range": [
+        6,
+        19
+      ],
+      "message_attack_pairs_matching_reference": 225
+    }
+  },
+  "frozen_sel_at_5_in_rank_order": {
+    "pooled": {
+      "quad_dct|quad|field=a2_noramp": 0.021249999999999998,
+      "S5": 0.03250000000000001,
+      "S1": 0.0375,
+      "dom_cy|dom|consts x2.0": 0.0375,
+      "A1": 0.11000000000000001,
+      "SAMbin": 0.1875
+    },
+    "test_a": {
+      "S5": 0.0325,
+      "quad_dct|quad|field=a2_noramp": 0.03375,
+      "S1": 0.04875,
+      "dom_cy|dom|consts x2.0": 0.04875,
+      "A1": 0.11125,
+      "SAMbin": 0.1875
+    },
+    "test_b": {
+      "S1": 0.01625,
+      "quad_dct|quad|field=a2_noramp": 0.022500000000000003,
+      "dom_cy|dom|consts x2.0": 0.026250000000000002,
+      "S5": 0.037500000000000006,
+      "A1": 0.11374999999999999,
+      "SAMbin": 0.19125
+    }
+  },
+  "environment": {
+    "python": "3.13.15",
+    "numpy": "2.5.5",
+    "h5py": "3.16.0",
+    "opencv": "5.1.0",
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "workers": 10
+  },
+  "elapsed_seconds": 427.13
+}

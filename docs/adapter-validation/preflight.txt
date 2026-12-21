@@ -1,0 +1,8 @@
+Verified 24 pools of 512, freeze caf360287af6645df691b0228e809cc64deb8d02e7768e130f2d8229406b7012
+Source digest mismatches 0
+torch expected 2.14.1+cu130, found missing
+torchvision expected 0.29.1+cu130, found missing
+pillow expected 12.3.0, found missing
+segment-anything missing
+Missing checkpoint sam_vit_b_01ec64.pth
+Cannot initialize torch (No module named 'torch')

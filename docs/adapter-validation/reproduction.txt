@@ -1,0 +1,11 @@
+79d71bbe8419f39682f62243038b2eae2c155240 cell 3
+adapters: {'W1': 'QuadraticMaskDCTNoRampAdapter', 'W2': 'QuadraticMaskDCTAdapter'}
+A after B KeyError('000000000285')
+stability_ramp False index {'01101': ['000000000285']} fresh {'10010': ['000000000285']} sent (['000000000285'], 5, 0) decoded '10010'
+/Users/naderalexan/workspace/segmentation_coverless_steg/validation/reproduce.py:30: RuntimeWarning: Extracted chunk for '000000000285' has length 3 < window_size=5; right-padding with '0'.
+  "sent", payload, "decoded", repr(fresh.extract(payload)))
+n_bits 3 index {'01101': ['000000000285']} fresh {'011': ['000000000285']} sent (['000000000285'], 5, 0) decoded '01100'
+maintained
+A after B {'01101': ['000000000285']}
+stability_ramp False index {'10010': ['000000000285']} fresh {'10010': ['000000000285']} sent ([], -1, -1) decoded ''
+n_bits 3 index {'011': ['000000000285']} fresh {'011': ['000000000285']} sent ([], -1, -1) decoded ''

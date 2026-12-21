@@ -1,0 +1,11 @@
+Darwin arm64
+Python 3.13.15 platform macOS-27.2.1-arm64-arm-64bit-Mach-O
+nvidia-smi None
+local checkpoint(s) in this checkout []
+torch None
+torchvision None
+PIL None
+segment_anything None
+Original root provenance records 1
+{"sam_model": "vit_b", "checkpoint": "sam_vit_b_01ec64.pth", "checkpoint_sha256": "ec2df62732614e57411cdcf32a23ffdf28910380d03139ee0f4fcbe91eb8c912", "generator": "SamAutomaticMaskGenerator(defaults)", "segment_anything": "git", "torch": "2.14.1+cu130", "device": "NVIDIA L4"}
+real output directory exists False

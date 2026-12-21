@@ -1,0 +1,261 @@
+{
+  "additional_shared_names": 309,
+  "after_prior_use_checks": 13363,
+  "after_splits_indexes_shared": 13364,
+  "all_jpeg_rows_sha256": "28dbc56e2e6620d2a59fed935b04905637477bacaf037dc33fd1e1ee84c8dc5d",
+  "all_local_jpegs": 29546,
+  "all_local_readability_flags": {},
+  "candidate_readability_exclusions": {},
+  "content_checks": {
+    "candidates": 13363,
+    "comparison_set": 29546,
+    "exact": "SHA256 of file bytes and of big-endian uint32 height,width followed by decoded BGR bytes.",
+    "exact_file_candidates": 2,
+    "exact_pixel_candidates": 2,
+    "excluded_candidates": 31,
+    "near": "OpenCV grayscale, INTER_AREA to 32x32, float64 DCT, top-left 8x8 AC > median. Exclude both candidate endpoints at or below Hamming radius. Other near-duplicates are Unknown.",
+    "pairs": [
+      {
+        "distance": 6,
+        "first": "train2017/000000308251.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train2017/000000052631.jpg"
+      },
+      {
+        "distance": 8,
+        "first": "train2017/000000338067.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train2017/000000576963.jpg"
+      },
+      {
+        "distance": 8,
+        "first": "train2017/000000340187.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train2017/000000161983.jpg"
+      },
+      {
+        "distance": 6,
+        "first": "train2017/000000340877.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train2017/000000262118.jpg"
+      },
+      {
+        "distance": 8,
+        "first": "train2017/000000362769.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train2017/000000172162.jpg"
+      },
+      {
+        "distance": 8,
+        "first": "train2017/000000371650.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train2017/000000440652.jpg"
+      },
+      {
+        "distance": 8,
+        "first": "train2017/000000376531.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train2017/000000454227.jpg"
+      },
+      {
+        "distance": 4,
+        "first": "train2017/000000381576.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train2017/000000560893.jpg"
+      },
+      {
+        "distance": 6,
+        "first": "train2017/000000389755.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train/000000340758.jpg"
+      },
+      {
+        "distance": 6,
+        "first": "train2017/000000389755.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train2017/000000340758.jpg"
+      },
+      {
+        "distance": 0,
+        "first": "train2017/000000407259.jpg",
+        "same_file": true,
+        "same_pixels": true,
+        "second": "train2017/000000446141.jpg"
+      },
+      {
+        "distance": 8,
+        "first": "train2017/000000412545.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train2017/000000234378.jpg"
+      },
+      {
+        "distance": 8,
+        "first": "train2017/000000419618.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train2017/000000092747.jpg"
+      },
+      {
+        "distance": 8,
+        "first": "train2017/000000419618.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train2017/000000535424.jpg"
+      },
+      {
+        "distance": 8,
+        "first": "train2017/000000428809.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train2017/000000214577.jpg"
+      },
+      {
+        "distance": 6,
+        "first": "train2017/000000440675.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train2017/000000213433.jpg"
+      },
+      {
+        "distance": 8,
+        "first": "train2017/000000454021.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train2017/000000576685.jpg"
+      },
+      {
+        "distance": 8,
+        "first": "train2017/000000458750.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train2017/000000141414.jpg"
+      },
+      {
+        "distance": 4,
+        "first": "train2017/000000460131.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train2017/000000483545.jpg"
+      },
+      {
+        "distance": 8,
+        "first": "train2017/000000492376.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train2017/000000568068.jpg"
+      },
+      {
+        "distance": 8,
+        "first": "train2017/000000502107.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train2017/000000092747.jpg"
+      },
+      {
+        "distance": 8,
+        "first": "train2017/000000512576.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train2017/000000146078.jpg"
+      },
+      {
+        "distance": 6,
+        "first": "train2017/000000556278.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train2017/000000561570.jpg"
+      },
+      {
+        "distance": 8,
+        "first": "train2017/000000576685.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "val/000000301563.jpg"
+      },
+      {
+        "distance": 8,
+        "first": "train2017/000000579787.jpg",
+        "same_file": false,
+        "same_pixels": false,
+        "second": "train2017/000000419558.jpg"
+      }
+    ],
+    "radius_out_of_63": 8
+  },
+  "eligible": 13332,
+  "eligible_sha256": "be8c43ea7c8b71978d317580ab4e817c40e2d45e27f7221251db1326e34e1f9b",
+  "history": {
+    "directory_listing_counts_by_notebook_blob": {
+      "80cdf0355413417c0184ccc0a6f6fd3d4baae102": 27633,
+      "c42b0457cf59e66341a1549afab53aab39322999": 27633
+    },
+    "exposure": "All train names printed before the Mask R-CNN loop (82bb183 and 3c885e7 cells 15 and 20). Listing alone is not an index entry. Other processing and influence on design are Unknown.",
+    "historical_h5_git_blobs": [
+      "304e50be1b8c40df2634aa117caeeaa9b9ee619b",
+      "3c5dad08ef2497222809f74c0b021a0c737d6311",
+      "4e105c513cea96681919ab2a803482a307971744",
+      "81831e58397937644ddf998ab209e73c312eb1fb",
+      "85dd30d94596b22c2e80fc96ce140ea851029c01",
+      "9543f547008eb4b4f2a1030743689bc759ea4e6f",
+      "95cac7b5d2656b3ba480f9fe34342dfa69cebef0",
+      "c366b040481754f89101aeb9e914644275c7b76a"
+    ],
+    "historical_h5_unique_filenames": 500,
+    "historical_indexes_by_git_blob": {
+      "1a929b153253ebb40a04302246afc4cd46f50c79": {
+        "names": 1641,
+        "path": "inverted_index (2).json",
+        "sha256": "b3786a7ffd0438c0305c818a2a330cd7f83dc2716991bc051d01cea58487b65c"
+      },
+      "30d4c3fb62aa5c425c4fa26028ab47e3a8064b2e": {
+        "names": 12628,
+        "path": "dataset/sam_inverted_index.json",
+        "sha256": "e6a4d9d1a884d2c6679346cbc0b81457b91f916d60d9ea237e8f51d8409b92e3"
+      },
+      "efccc17820abdc95c3fa5969a389ecf1e6aece8b": {
+        "names": 1641,
+        "path": "inverted_index.json",
+        "sha256": "48351397a959f63f51c58f6966ff9142d559546ca6b284bff662150986e0807f"
+      }
+    },
+    "historical_split_index_or_h5_names_unavailable": [],
+    "historical_split_unique_filenames": 4289,
+    "sorted_index_prefix_gaps_excluded": [
+      "000000142274.jpg"
+    ],
+    "test_b_in_index": 929,
+    "train_h5_or_notebook_references_outside_split_or_index": [],
+    "train_in_both": 1668,
+    "train_in_index": 12628,
+    "train_in_splits": 3000,
+    "train_index_highest_filename": "000000263767.jpg"
+  },
+  "inventory_code_sha256": "a643a3ae01ea456eec8fb650b5a088561d1de316c1c5cb8b54af3d9448e2a2d6",
+  "metadata_audit": {
+    "annotation_id_count": 118287,
+    "annotation_zip_prefix_sha256": "8f769ae362aadcba7115cbc39a8496a44b4d6fe883511cdb2c1d3efde25cd8ca",
+    "eligible_id_or_size_mismatches": [],
+    "limit": "Optional ID and dimension check only. Archive authenticity and JPEG origin are Unknown.",
+    "train_id_and_size_matches": 27633,
+    "train_id_matches": 27633
+  },
+  "minimum_side": 44,
+  "scope": "Local train2017 eligibility only. No pool selection or SAM inference.",
+  "train2017": 27633,
+  "versions": {
+    "h5py": "3.16.0",
+    "numpy": "2.5.5",
+    "opencv": "5.1.0"
+  }
+}

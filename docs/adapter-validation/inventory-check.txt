@@ -1,0 +1,3 @@
+13363 candidates before content checks. Decoding 29546 images.
+Verified existing inventory without writing
+13332 eligible after excluding 31 duplicate or near-duplicate candidates.

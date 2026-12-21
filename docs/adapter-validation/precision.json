@@ -1,0 +1,56 @@
+[
+  {
+    "pools": 4,
+    "size": 3289,
+    "images": 13156,
+    "lower_order": null,
+    "strict_wins_required": null,
+    "pair_detection_if_win_probability_0.8": 0,
+    "pair_detection_if_win_probability_0.9": 0
+  },
+  {
+    "pools": 6,
+    "size": 2000,
+    "images": 12000,
+    "lower_order": null,
+    "strict_wins_required": null,
+    "pair_detection_if_win_probability_0.8": 0,
+    "pair_detection_if_win_probability_0.9": 0
+  },
+  {
+    "pools": 12,
+    "size": 1000,
+    "images": 12000,
+    "lower_order": 1,
+    "strict_wins_required": 12,
+    "pair_detection_if_win_probability_0.8": 0.06871947673600004,
+    "pair_detection_if_win_probability_0.9": 0.2824295364810001
+  },
+  {
+    "pools": 18,
+    "size": 700,
+    "images": 12600,
+    "lower_order": 3,
+    "strict_wins_required": 16,
+    "pair_detection_if_win_probability_0.8": 0.2713418775490726,
+    "pair_detection_if_win_probability_0.9": 0.7337959947853292
+  },
+  {
+    "pools": 24,
+    "size": 512,
+    "images": 12288,
+    "lower_order": 5,
+    "strict_wins_required": 20,
+    "pair_detection_if_win_probability_0.8": 0.4598773297575794,
+    "pair_detection_if_win_probability_0.9": 0.9149251141213293
+  },
+  {
+    "pools": 30,
+    "size": 400,
+    "images": 12000,
+    "lower_order": 7,
+    "strict_wins_required": 24,
+    "pair_detection_if_win_probability_0.8": 0.6069699197257407,
+    "pair_detection_if_win_probability_0.9": 0.9741732113380901
+  }
+]

@@ -1,0 +1,90 @@
+{
+  "scope": "DEV 32x32 global Walsh signs, same first five frequency pairs, same sender and folds",
+  "sha256": {
+    "validation/layout.py": "0927a71e6221a5ef2b595b178539722a0df0984b69397523b8faa298984c317d",
+    "validation/dev.py": "3c990619e2a704d0c4fc1259f8e34a56a7f9dcffb5eb9964b65c876b7c6338b6",
+    "validation/protocol.py": "2d0ab10cd60438fade03a28a6343e48e5e221f30a9a85848b120ae2b70c3f282",
+    "quadratic_adapters.py": "846502156e3756f80db0f80f948d938ddc231d3fc1caa893fe48718a4b55ddb8",
+    "docs/adapter-validation/baseline.sha256": "c7116ed355712fd6e8515564a6b6f5bf40e1fdd795c420e4ae3e07c57ad706d4"
+  },
+  "W1": {
+    "mean_sel5": 0.06531989432703003,
+    "missing": 71,
+    "chunks": {
+      "ber": 0.06587499999999999,
+      "fold_sd": 0.01746648576560265,
+      "per_attack": {
+        "noise": 0.0634375,
+        "compression": 0.037375000000000005,
+        "resize_jpeg": 0.10143749999999999,
+        "gamma": 0.018812500000000003,
+        "crop": 0.10831249999999999
+      },
+      "failures": 0,
+      "widths": {
+        "5": 3129,
+        "4": 67,
+        "3": 4
+      },
+      "bits_per_carrier": 4.891470498318557
+    },
+    "messages": {
+      "ber": 0.0606158898046398,
+      "fold_sd": 0.020554791642468505,
+      "per_attack": {
+        "noise": 0.06523797641401809,
+        "compression": 0.035428465824299156,
+        "resize_jpeg": 0.09077066891441893,
+        "gamma": 0.017137427811386143,
+        "crop": 0.09450491005907674
+      },
+      "failures": 0,
+      "widths": {
+        "5": 3320,
+        "4": 1137,
+        "3": 43
+      },
+      "bits_per_carrier": 4.58055524164689
+    }
+  },
+  "W2": {
+    "mean_sel5": 0.07939779569892473,
+    "missing": 65,
+    "chunks": {
+      "ber": 0.08028750000000001,
+      "fold_sd": 0.01699710912920194,
+      "per_attack": {
+        "noise": 0.0805,
+        "compression": 0.06100000000000001,
+        "resize_jpeg": 0.12056249999999999,
+        "gamma": 0.0418125,
+        "crop": 0.09756250000000001
+      },
+      "failures": 0,
+      "widths": {
+        "5": 3135,
+        "4": 63,
+        "3": 2
+      },
+      "bits_per_carrier": 4.900459418070444
+    },
+    "messages": {
+      "ber": 0.07473647839814507,
+      "fold_sd": 0.02036522233148365,
+      "per_attack": {
+        "noise": 0.08112080739476574,
+        "compression": 0.05217493197389031,
+        "resize_jpeg": 0.11453662201995536,
+        "gamma": 0.038543019095102424,
+        "crop": 0.0873070115070115
+      },
+      "failures": 0,
+      "widths": {
+        "5": 3380,
+        "4": 1095,
+        "3": 25
+      },
+      "bits_per_carrier": 4.606758599787847
+    }
+  }
+}
