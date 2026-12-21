@@ -9,6 +9,7 @@ import contextlib
 import io
 import json
 import sys
+import types
 from pathlib import Path
 
 
@@ -29,7 +30,11 @@ class _Tee(io.TextIOBase):
 def run(path):
     path = Path(path)
     nb = json.loads(path.read_text())
-    ns = {"__name__": "__main__"}
+    # Like Jupyter, run cells in a module registered as __main__, so functions defined in cells can be pickled by reference
+    # (needed for multiprocessing with the fork start method).
+    main = types.ModuleType("__main__")
+    saved_main, sys.modules["__main__"] = sys.modules["__main__"], main
+    ns = main.__dict__
     n = 0
     for i, cell in enumerate(nb["cells"]):
         if cell["cell_type"] != "code":
@@ -41,6 +46,7 @@ def run(path):
         text = buf.getvalue()
         cell["execution_count"] = n
         cell["outputs"] = [{"name": "stdout", "output_type": "stream", "text": text.splitlines(keepends=True)}] if text else []
+    sys.modules["__main__"] = saved_main
     path.write_text(json.dumps(nb, indent=1) + "\n")
 
 
